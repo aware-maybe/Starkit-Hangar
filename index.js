@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.2.0';
+const HANGAR_VERSION = '1.3.0';
 
 /** Shared by every Starkit extension: extensionSettings.starkit.style is 'space-age' or 'classic'. */
 const LOOK_KEY = 'starkit';
@@ -47,6 +47,13 @@ const CATALOG = [
         icon: 'spark',
         tone: 4,
     },
+    {
+        url: 'https://github.com/aware-maybe/Sillytavern-Ui-tweaks',
+        name: 'Lorebook Mobile',
+        blurb: 'Fit the lorebook editor to a phone',
+        icon: 'book',
+        tone: 3,
+    },
 ];
 
 const DEFAULT_SETTINGS = Object.freeze({
@@ -61,6 +68,7 @@ const ICONS = {
     rocket: '<path d="M12 2.5c3.2 2.2 5 5.8 5 9.8L15 16H9l-2-3.7c0-4 1.8-7.6 5-9.8z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M7.2 13 4 16.5V19l4.2-2M16.8 13 20 16.5V19l-4.2-2M10 19.5l2 2.5 2-2.5"/>',
     scope: '<path d="M3.5 13.5 14 8l2.2 4.3-10.5 5.4z"/><path d="m14 8 4.5-2.3 2.2 4.3-4.5 2.3"/><path d="M10.5 15.8 8 22M11.5 15.3 14.5 22"/>',
     spark: '<path fill="currentColor" stroke="none" d="M11 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/><path fill="currentColor" stroke="none" d="M19 15c.3 2 1.1 2.8 3 3-1.9.2-2.7 1-3 3-.3-2-1.1-2.8-3-3 1.9-.2 2.7-1 3-3z"/>',
+    book: '<path d="M4.5 5.5c2.5-1.3 5-1.3 7.5 0 2.5-1.3 5-1.3 7.5 0v13c-2.5-1.3-5-1.3-7.5 0-2.5-1.3-5-1.3-7.5 0z"/><path d="M12 5.5v13"/>',
     satellite: '<path d="m13 7 4 4-6 6-4-4z"/><path d="m9 5 2 2M5 9l2 2M17 13l2 2M13 17l2 2"/><path d="M15.5 4.5a4 4 0 0 1 4 4M15.5 1.5a7 7 0 0 1 7 7"/><path d="m7 17-3 3"/>',
     download: '<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>',
@@ -274,7 +282,8 @@ function buildShips() {
     const previous = new Map(ships.map(s => [s.url.toLowerCase(), s]));
     const list = [
         ...CATALOG.map(item => ({ ...item, custom: false })),
-        ...settings().customLinks.map(url => ({
+        // a link added by hand that has since joined the catalog shows once, as the catalog entry
+        ...settings().customLinks.filter(url => !CATALOG.some(item => item.url.toLowerCase() === url.toLowerCase())).map(url => ({
             url,
             name: ownerRepoFromUrl(url).repo,
             blurb: url.replace(/^https:\/\//, ''),

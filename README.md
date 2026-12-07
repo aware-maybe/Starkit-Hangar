@@ -2,7 +2,7 @@
 
 A docking bay for the Starkit family of SillyTavern extensions. It sits at the top of SillyTavern's Extensions panel and lets you install, update, power down and uninstall these extensions straight from their GitHub links:
 
-Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search) and Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile).
+Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search), Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile) and Lorebook Mobile (https://github.com/aware-maybe/Sillytavern-Ui-tweaks).
 
 You can also paste any other SillyTavern extension's GitHub link into the "Other ships" box and the hangar will look after that one too.
 
@@ -26,7 +26,7 @@ Extensions are installed for your user only. An extension that an admin installe
 
 ## Look
 
-There are two Look switches at the bottom of the hangar, and the same two at the bottom of each Starkit extension's settings. "Extension panels" covers the hangar and each extension's settings; "Outside the panels" covers everything else, such as the search bars, the shortcut bar and the export picker. Each can be Space Age (the default, a retro '72 style) or Classic (follows your SillyTavern theme, the way Selective Chat Export has always looked), so you can, for example, keep the panels Classic and use Space Age only on the search bars. Changes show straight away with no reload, every copy of the switches stays in step, and the choice is saved in your SillyTavern settings (`extensionSettings.starkit.panelStyle` and `extensionSettings.starkit.style`). Each extension also reads those settings by itself, so it keeps its look even without the hangar installed.
+There are two Look switches at the bottom of the hangar, and the same two at the bottom of each Starkit extension's settings. "Extension panels" covers the hangar and each extension's settings; "Outside the panels" covers everything else, such as the search bars, the shortcut bar and the export picker. Each can be Space Age (the default, a retro '72 style) or Classic (follows your SillyTavern theme, the way Selective Chat Export has always looked), so you can, for example, keep the panels Classic and use Space Age only on the search bars. Changes show straight away with no reload, every copy of the switches stays in step, and the choice is saved in your SillyTavern settings (`extensionSettings.starkit.panelStyle` and `extensionSettings.starkit.style`). Each extension also reads those settings by itself, so it keeps its look even without the hangar installed. Lorebook Mobile is the exception: it only rearranges SillyTavern's own lorebook editor and always keeps your theme, so it has no Look switches and ignores them.
 
 ## Files
 
