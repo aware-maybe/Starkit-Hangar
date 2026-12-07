@@ -10,11 +10,19 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.1.0';
+const HANGAR_VERSION = '1.2.0';
 
 /** Shared by every Starkit extension: extensionSettings.starkit.style is 'space-age' or 'classic'. */
 const LOOK_KEY = 'starkit';
-const LOOK_CLASS = 'starkit-space-age';
+/**
+ * Two switches, both shared by every Starkit extension:
+ *   panelStyle  the extension panels (this hangar and each extension's settings)
+ *   style       everything outside them (search bars, the shortcut bar, popups)
+ */
+const LOOKS = [
+    { key: 'panelStyle', cls: 'starkit-space-age-panels', label: 'Extension panels', hint: 'This hangar and each extension\'s settings' },
+    { key: 'style', cls: 'starkit-space-age', label: 'Outside the panels', hint: 'Search bars, the shortcut bar and popups' },
+];
 
 /** The extensions the hangar ships with. */
 const CATALOG = [
@@ -207,22 +215,26 @@ function save() {
 /* ------------------------------------------------------------------------------------------
  * Look (Space Age or Classic), shared by the whole Starkit family
  * ---------------------------------------------------------------------------------------- */
-function getLook() {
-    return ctx().extensionSettings?.[LOOK_KEY]?.style === 'classic' ? 'classic' : 'space-age';
+function getLook(key) {
+    const saved = ctx().extensionSettings?.[LOOK_KEY] ?? {};
+    // Before there were two switches, "style" set both; the panels follow it until set on their own.
+    const value = key === 'panelStyle' ? (saved.panelStyle ?? saved.style) : saved.style;
+    return value === 'classic' ? 'classic' : 'space-age';
 }
 
-/** Puts the saved look on <body>. Every Starkit extension styles itself from that class. */
+/** Puts the saved looks on <body>. Every Starkit extension styles itself from those classes. */
 function applyLook() {
-    document.body.classList.toggle(LOOK_CLASS, getLook() === 'space-age');
+    for (const look of LOOKS) document.body.classList.toggle(look.cls, getLook(look.key) === 'space-age');
 }
 
-function setLook(look) {
+function setLook(key, value) {
     const all = ctx().extensionSettings;
     if (!all[LOOK_KEY] || typeof all[LOOK_KEY] !== 'object') all[LOOK_KEY] = {};
-    all[LOOK_KEY].style = look === 'classic' ? 'classic' : 'space-age';
+    all[LOOK_KEY][key] = value === 'classic' ? 'classic' : 'space-age';
     save();
     applyLook();
-    render();
+    // Every Starkit extension's own copy of the switches listens for this and redraws.
+    document.dispatchEvent(new CustomEvent('starkit:look'));
 }
 
 function disabledList() {
@@ -636,12 +648,15 @@ function render() {
         </form>
 
         <div class="stk-label">Look</div>
-        <div class="stk-look">
-          <div class="stk-seg" role="group" aria-label="Look for all Starkit extensions">
-            <button type="button" data-act="look" data-look="space-age" class="${getLook() === 'space-age' ? 'is-on' : ''}" aria-pressed="${getLook() === 'space-age'}">${icon('rocket')}Space Age</button>
-            <button type="button" data-act="look" data-look="classic" class="${getLook() === 'classic' ? 'is-on' : ''}" aria-pressed="${getLook() === 'classic'}">${icon('palette')}Classic</button>
-          </div>
-          <small>${getLook() === 'space-age' ? 'Retro \'72 look on every Starkit extension.' : 'Every Starkit extension follows your SillyTavern theme.'}</small>
+        <div class="stk-looks">
+          ${LOOKS.map(look => {
+              const current = getLook(look.key);
+              const btn = (value, ico, text) => `<button type="button" data-act="look" data-key="${look.key}" data-look="${value}" class="${current === value ? 'is-on' : ''}" aria-pressed="${current === value}">${icon(ico)}${text}</button>`;
+              return `<div class="stk-look">
+                <div class="stk-look-text"><b>${look.label}</b><small>${look.hint}</small></div>
+                <div class="stk-seg" role="group" aria-label="${look.label}">${btn('space-age', 'rocket', 'Space Age')}${btn('classic', 'palette', 'Classic')}</div>
+              </div>`;
+          }).join('')}
         </div>
 
         <div class="stk-foot">
@@ -667,7 +682,7 @@ function onClick(event) {
         case 'uninstall': return ship && uninstallShip(ship);
         case 'unlist': return ship && removeLink(ship);
         case 'reload': return location.reload();
-        case 'look': return setLook(target.dataset.look);
+        case 'look': return setLook(target.dataset.key, target.dataset.look);
     }
 }
 
@@ -721,6 +736,8 @@ function mount() {
     root.addEventListener('click', onClick);
     root.addEventListener('change', onChange);
     root.addEventListener('submit', onSubmit);
+    // A Look switch changed somewhere (here or in another Starkit extension's settings).
+    document.addEventListener('starkit:look', () => render());
     return true;
 }
 

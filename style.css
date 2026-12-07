@@ -80,7 +80,7 @@
 /* =====================================================================
    TOKENS — Space Age '72
    ===================================================================== */
-body.starkit-space-age .stk {
+body.starkit-space-age-panels .stk {
   --stk-font-display: "Starkit Righteous", "Righteous", "Trebuchet MS", sans-serif;
   --stk-font-body: "Starkit Space Mono", "Space Mono", ui-monospace, monospace;
   --stk-font-mono: "Starkit Space Mono", "Space Mono", ui-monospace, monospace;
@@ -260,8 +260,11 @@ body.starkit-space-age .stk {
 .stk .stk-seg button svg { width: 15px; height: 15px; }
 .stk .stk-seg button:hover { color: var(--stk-ink); }
 .stk .stk-seg button.is-on { background: var(--stk-primary-bg); color: var(--stk-accent-ink); box-shadow: var(--stk-btn-shadow-primary); }
-.stk .stk-look { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.stk .stk-look small { color: var(--stk-muted); font-size: .74rem; flex: 1 1 180px; }
+.stk .stk-looks { display: flex; flex-direction: column; gap: 10px; }
+.stk .stk-look { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.stk .stk-look-text { display: flex; flex-direction: column; flex: 1 1 150px; min-width: 0; }
+.stk .stk-look-text b { font-size: .86rem; font-weight: 600; }
+.stk .stk-look-text small { color: var(--stk-muted); font-size: .74rem; }
 
 /* reload banner */
 .stk .stk-banner {
@@ -300,21 +303,21 @@ body.starkit-space-age .stk {
 /* =====================================================================
    SPACE AGE extras (decoration the Classic look does not have)
    ===================================================================== */
-body.starkit-space-age .stk .stk-panel { padding: 14px 14px 18px; }
-body.starkit-space-age .stk .stk-head {
+body.starkit-space-age-panels .stk .stk-panel { padding: 14px 14px 18px; }
+body.starkit-space-age-panels .stk .stk-head {
   padding-bottom: 20px;
   background:
     linear-gradient(#f2b636 0 0) left calc(100% - 10px) / 100% 3px no-repeat,
     linear-gradient(#ff7a1a 0 0) left calc(100% - 5px) / 100% 3px no-repeat,
     linear-gradient(#e2412b 0 0) left bottom / 100% 3px no-repeat;
 }
-body.starkit-space-age .stk .stk-sub,
-body.starkit-space-age .stk .stk-label { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; }
-body.starkit-space-age .stk .stk-label { font-weight: 700; }
-body.starkit-space-age .stk .stk-mascot { animation: stk-bob 3.2s ease-in-out infinite; }
-body.starkit-space-age .stk .blip-light { animation: stk-twinkle 1.6s ease-in-out infinite; }
-body.starkit-space-age .stk .blip-light.b2 { animation-delay: .8s; }
-body.starkit-space-age .stk .stk-badge {
+body.starkit-space-age-panels .stk .stk-sub,
+body.starkit-space-age-panels .stk .stk-label { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; }
+body.starkit-space-age-panels .stk .stk-label { font-weight: 700; }
+body.starkit-space-age-panels .stk .stk-mascot { animation: stk-bob 3.2s ease-in-out infinite; }
+body.starkit-space-age-panels .stk .blip-light { animation: stk-twinkle 1.6s ease-in-out infinite; }
+body.starkit-space-age-panels .stk .blip-light.b2 { animation-delay: .8s; }
+body.starkit-space-age-panels .stk .stk-badge {
   margin: 4px;
   color: var(--stk-accent-ink);
   background: var(--tone);
@@ -322,18 +325,19 @@ body.starkit-space-age .stk .stk-badge {
   border-radius: 50%;
   box-shadow: 0 0 0 3px #1f1510, 0 0 0 5px var(--stk-accent-2);
 }
-body.starkit-space-age .stk .stk-banner .stk-badge { margin: 3px; }
-body.starkit-space-age .stk .stk-btn { font-weight: 700; font-size: .78rem; }
-body.starkit-space-age .stk .stk-btn:hover:not(:disabled) { border-color: var(--stk-accent-2); }
-body.starkit-space-age .stk .stk-btn-primary:hover:not(:disabled) { border-color: #ffd08a; filter: none; }
-body.starkit-space-age .stk .stk-seg button { font-weight: 700; }
-body.starkit-space-age .stk .stk-banner { background: var(--stk-surface-2); border-color: var(--stk-accent-2); }
-body.starkit-space-age .stk .stk-field { background: var(--stk-surface-2); }
-body.starkit-space-age .stk .stk-field input { font-size: .82rem; }
-body.starkit-space-age .stk .stk-ver { background: rgba(247, 232, 201, .08); }
-body.starkit-space-age .stk .stk-state { font-size: .6rem; letter-spacing: .1em; }
-body.starkit-space-age .stk .stk-foot { border-top-style: dashed; padding-right: 58px; font-size: .76rem; }
-body.starkit-space-age .stk .stk-count b { font-weight: 400; font-size: 1.3rem; color: var(--stk-accent-2); }
+body.starkit-space-age-panels .stk .stk-banner .stk-badge { margin: 3px; }
+body.starkit-space-age-panels .stk .stk-btn { font-weight: 700; font-size: .78rem; }
+body.starkit-space-age-panels .stk .stk-btn:hover:not(:disabled) { border-color: var(--stk-accent-2); }
+body.starkit-space-age-panels .stk .stk-btn-primary:hover:not(:disabled) { border-color: #ffd08a; filter: none; }
+body.starkit-space-age-panels .stk .stk-seg button { font-weight: 700; }
+body.starkit-space-age-panels .stk .stk-look-text b { font-weight: 700; font-size: .8rem; }
+body.starkit-space-age-panels .stk .stk-banner { background: var(--stk-surface-2); border-color: var(--stk-accent-2); }
+body.starkit-space-age-panels .stk .stk-field { background: var(--stk-surface-2); }
+body.starkit-space-age-panels .stk .stk-field input { font-size: .82rem; }
+body.starkit-space-age-panels .stk .stk-ver { background: rgba(247, 232, 201, .08); }
+body.starkit-space-age-panels .stk .stk-state { font-size: .6rem; letter-spacing: .1em; }
+body.starkit-space-age-panels .stk .stk-foot { border-top-style: dashed; padding-right: 58px; font-size: .76rem; }
+body.starkit-space-age-panels .stk .stk-count b { font-weight: 400; font-size: 1.3rem; color: var(--stk-accent-2); }
 
 /* motion */
 @keyframes stk-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }

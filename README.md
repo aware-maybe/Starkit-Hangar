@@ -26,7 +26,7 @@ Extensions are installed for your user only. An extension that an admin installe
 
 ## Look
 
-The Look switch at the bottom of the hangar changes every Starkit extension at once. Space Age, the default, is the retro '72 style. Classic follows your SillyTavern theme, the way Selective Chat Export has always looked. The change shows straight away with no reload, and the choice is saved in your SillyTavern settings (`extensionSettings.starkit.style`). Each extension also reads that setting by itself, so it keeps its look even without the hangar installed.
+There are two Look switches at the bottom of the hangar, and the same two at the bottom of each Starkit extension's settings. "Extension panels" covers the hangar and each extension's settings; "Outside the panels" covers everything else, such as the search bars, the shortcut bar and the export picker. Each can be Space Age (the default, a retro '72 style) or Classic (follows your SillyTavern theme, the way Selective Chat Export has always looked), so you can, for example, keep the panels Classic and use Space Age only on the search bars. Changes show straight away with no reload, every copy of the switches stays in step, and the choice is saved in your SillyTavern settings (`extensionSettings.starkit.panelStyle` and `extensionSettings.starkit.style`). Each extension also reads those settings by itself, so it keeps its look even without the hangar installed.
 
 ## Files
 
