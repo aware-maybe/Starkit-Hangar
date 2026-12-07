@@ -1,1 +1,29 @@
-# Starkit-Hangar
+# Starkit Hangar
+
+A docking bay for the Starkit family of SillyTavern extensions, styled in the Space Age '72 look. It sits at the top of SillyTavern's Extensions panel and lets you install, update, power down and uninstall these extensions straight from their GitHub links:
+
+Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search) and Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile).
+
+You can also paste any other SillyTavern extension's GitHub link into the "Other ships" box and the hangar will look after that one too.
+
+## Installing the hangar
+
+In SillyTavern open Extensions, choose "Install extension", and paste this link:
+
+https://github.com/aware-maybe/Starkit-Hangar
+
+Alternatively, copy this folder into `data/<your-user>/extensions/` inside your SillyTavern folder (or `public/scripts/extensions/third-party/` to share it with every user) and reload.
+
+## How it works
+
+The hangar uses the same server endpoints as SillyTavern's own Install and Update buttons, so extensions it installs are ordinary SillyTavern extensions. They show up in the normal extension manager as well, and you can still update or remove them from there.
+
+When SillyTavern loads (you can turn this off with "Check on load"), the hangar finds which of its extensions are installed, reads each one's version, reads the newest version number from GitHub, and asks git whether a newer commit exists. An extension with an update waiting gets an orange edge and an Update button, and "Update all" pulls every waiting update in one go.
+
+Installing, updating, uninstalling and switching an extension on or off all need a page reload to take effect, so the hangar shows a "Reload now" banner once anything has changed.
+
+Extensions are installed for your user only. An extension that an admin installed for all users is marked "All users" and can only be updated or removed from an admin account.
+
+## Files
+
+`index.js` holds the logic and the panel markup, `style.css` holds the Space Age '72 skin scoped under `.stk` so it never touches SillyTavern's own styling, and `fonts/` holds Righteous and Space Mono so the look works offline (both under the SIL Open Font License, see `fonts/OFL.txt`).
