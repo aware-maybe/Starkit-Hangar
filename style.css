@@ -1,8 +1,11 @@
 /* =====================================================================
-   STARKIT HANGAR — Space Age '72 skin
+   STARKIT HANGAR
+   Two looks, shared by the whole Starkit family:
+     Classic   follows your SillyTavern theme (the look Selective Chat
+               Export has always used). These are the plain .stk rules.
+     Space Age the retro '72 look. Applies while <body> has the class
+               "starkit-space-age"; the Look switch in the hangar sets it.
    Everything is scoped under .stk so SillyTavern's own UI is untouched.
-   Selectors are written as ".stk .stk-thing" so they outweigh
-   SillyTavern's global input/button rules without !important.
    ===================================================================== */
 
 /* ---------- bundled fonts (work offline) ---------- */
@@ -22,8 +25,62 @@
   font-weight: 700; font-style: normal; font-display: swap;
 }
 
-/* ---------- tokens: Space Age '72 ---------- */
-.stk.stk-retro {
+/* =====================================================================
+   TOKENS — Classic (your SillyTavern theme)
+   ===================================================================== */
+.stk {
+  --stk-text: var(--SmartThemeBodyColor, #dcdcd2);
+  --stk-font-display: inherit;
+  --stk-font-body: inherit;
+  --stk-font-mono: var(--monoFontFamily, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  --stk-display-weight: 600;
+
+  --stk-bg: var(--SmartThemeBlurTintColor, #171717);
+  --stk-panel-bg: color-mix(in srgb, var(--stk-text) 3%, transparent);
+  --stk-surface: color-mix(in srgb, var(--stk-text) 5%, transparent);
+  --stk-surface-2: color-mix(in srgb, var(--stk-text) 9%, transparent);
+  --stk-picked: color-mix(in srgb, var(--stk-accent) 9%, transparent);
+  --stk-ink: var(--stk-text);
+  --stk-muted: color-mix(in srgb, var(--stk-text) 62%, transparent);
+  --stk-line: color-mix(in srgb, var(--stk-text) 14%, transparent);
+  --stk-item-line: color-mix(in srgb, var(--stk-text) 12%, transparent);
+  --stk-btn-line: color-mix(in srgb, var(--stk-text) 16%, transparent);
+  --stk-divider: var(--stk-line);
+
+  --stk-accent: var(--SmartThemeQuoteColor, #e18a24);
+  --stk-accent-ink: var(--SmartThemeBlurTintColor, #171717);
+  --stk-accent-2: var(--SmartThemeUnderlineColor, #188f8f);
+  --stk-accent-3: var(--SmartThemeEmColor, #919191);
+  --stk-accent-4: var(--SmartThemeQuoteColor, #e18a24);
+  --stk-accent-soft: color-mix(in srgb, var(--stk-accent) 16%, transparent);
+  --stk-accent-line: color-mix(in srgb, var(--stk-accent) 55%, transparent);
+  --stk-ok: #5cb85c;
+
+  --stk-radius: 10px;
+  --stk-radius-btn: 7px;
+  --stk-radius-lg: 12px;
+  --stk-bw: 1px;
+  --stk-btn-shadow: none;
+  --stk-btn-shadow-primary: none;
+  --stk-primary-bg: var(--stk-accent);
+  --stk-primary-line: var(--stk-accent);
+  --stk-press: none;
+  --stk-panel-shadow: none;
+  --stk-track-on: var(--stk-accent);
+  --stk-knob: var(--stk-text);
+  --stk-knob-on: var(--stk-accent-ink);
+
+  font-family: var(--stk-font-body);
+  color: var(--stk-ink);
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+.stk *, .stk *::before, .stk *::after { box-sizing: border-box; }
+
+/* =====================================================================
+   TOKENS — Space Age '72
+   ===================================================================== */
+body.starkit-space-age .stk {
   --stk-font-display: "Starkit Righteous", "Righteous", "Trebuchet MS", sans-serif;
   --stk-font-body: "Starkit Space Mono", "Space Mono", ui-monospace, monospace;
   --stk-font-mono: "Starkit Space Mono", "Space Mono", ui-monospace, monospace;
@@ -35,87 +92,77 @@
     #1f1510;
   --stk-surface: #2c1f17;
   --stk-surface-2: #3a2a1f;
+  --stk-picked: #3a2619;
   --stk-ink: #f7e8c9;
   --stk-muted: #bfa47e;
-  --stk-on-surface: var(--stk-ink);
-  --stk-on-surface-muted: var(--stk-muted);
   --stk-line: #5a4030;
   --stk-item-line: #4a3527;
   --stk-btn-line: #6b4c37;
-  --stk-divider: var(--stk-line);
   --stk-accent: #ff7a1a;
   --stk-accent-ink: #1f1510;
   --stk-accent-2: #f2b636;
   --stk-accent-3: #e2412b;
   --stk-accent-4: #2a9d8f;
-  --stk-tone-ink: #1f1510;
+  --stk-accent-soft: rgba(255, 122, 26, .14);
+  --stk-accent-line: rgba(255, 122, 26, .6);
+  --stk-ok: #4cc4b4;
   --stk-radius: 12px;
   --stk-radius-btn: 999px;
   --stk-radius-lg: 20px;
   --stk-bw: 1.5px;
   --stk-btn-shadow: inset 0 -2px 0 rgba(0, 0, 0, .3);
   --stk-btn-shadow-primary: inset 0 -3px 0 rgba(0, 0, 0, .25);
+  --stk-primary-bg: linear-gradient(180deg, #ff8f3a, #ff6a0a);
+  --stk-primary-line: #ff8f3a;
   --stk-press: translateY(1px);
   --stk-panel-shadow: 0 14px 34px rgba(0, 0, 0, .45);
-  --stk-badge-radius: 50%;
-  --stk-badge-shadow: 0 0 0 3px #1f1510, 0 0 0 5px var(--stk-accent-2);
-  --stk-track-off: var(--stk-surface-2);
   --stk-track-on: repeating-linear-gradient(90deg, #e2412b 0 7px, #ff7a1a 7px 14px, #f2b636 14px 21px);
   --stk-knob: #bfa47e;
   --stk-knob-on: #f7e8c9;
-
-  font-family: var(--stk-font-body);
-  color: var(--stk-ink);
-  line-height: 1.4;
-  -webkit-tap-highlight-color: transparent;
 }
-.stk *, .stk *::before, .stk *::after { box-sizing: border-box; }
 
-/* ---------- panel ---------- */
+/* =====================================================================
+   COMPONENTS (shared; the tokens above decide the look)
+   ===================================================================== */
+
+/* panel */
 .stk .stk-panel {
   position: relative; isolation: isolate; overflow: hidden;
   background: var(--stk-panel-bg);
   border: var(--stk-bw) solid var(--stk-line);
   border-radius: var(--stk-radius-lg);
   box-shadow: var(--stk-panel-shadow);
-  padding: 14px 14px 18px;
+  padding: 14px;
   margin: 6px 0 10px;
   color: var(--stk-ink);
 }
 .stk .stk-panel > * { position: relative; z-index: 1; }
 
-/* ---------- header with sunset stripes ---------- */
-.stk .stk-head {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 14px;
-  padding-bottom: 20px;
-  background:
-    linear-gradient(#f2b636 0 0) left calc(100% - 10px) / 100% 3px no-repeat,
-    linear-gradient(#ff7a1a 0 0) left calc(100% - 5px) / 100% 3px no-repeat,
-    linear-gradient(#e2412b 0 0) left bottom / 100% 3px no-repeat;
-}
+/* header */
+.stk .stk-head { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
 .stk .stk-head-text { flex: 1; min-width: 0; }
 .stk .stk-title { font-family: var(--stk-font-display); font-weight: var(--stk-display-weight); font-size: 1.2rem; line-height: 1.15; margin: 0; color: var(--stk-ink); }
-.stk .stk-sub { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; color: var(--stk-muted); margin-top: 4px; }
-.stk .stk-tag { font-family: var(--stk-font-mono); font-size: .68rem; padding: 2px 8px; border-radius: 999px; border: var(--stk-bw) solid var(--stk-line); color: var(--stk-muted); background: var(--stk-bg); white-space: nowrap; }
-.stk .stk-label { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; color: var(--stk-muted); margin: 16px 0 8px; font-weight: 700; }
+.stk .stk-sub { font-size: .82rem; color: var(--stk-muted); margin-top: 3px; }
+.stk .stk-tag { font-family: var(--stk-font-mono); font-size: .68rem; padding: 2px 8px; border-radius: 999px; border: var(--stk-bw) solid var(--stk-line); color: var(--stk-muted); background: var(--stk-surface); white-space: nowrap; }
+.stk .stk-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--stk-muted); margin: 16px 0 8px; font-weight: 600; }
 
-/* ---------- mascot ---------- */
-.stk .stk-mascot { width: 46px; height: 46px; flex: none; overflow: visible; animation: stk-bob 3.2s ease-in-out infinite; }
+/* mascot */
+.stk .stk-mascot { width: 44px; height: 44px; flex: none; overflow: visible; }
 .stk .blip-skin { fill: var(--stk-accent); }
-.stk .blip-dark { fill: #1f1510; }
+.stk .blip-dark { fill: var(--stk-accent-ink); }
 .stk .blip-line { stroke: var(--stk-accent); }
-.stk .blip-mouth { stroke: #1f1510; }
-.stk .blip-light { fill: var(--stk-accent-2); animation: stk-twinkle 1.6s ease-in-out infinite; }
-.stk .blip-light.b2 { animation-delay: .8s; fill: var(--stk-accent-3); }
+.stk .blip-mouth { stroke: var(--stk-accent-ink); }
+.stk .blip-light { fill: var(--stk-accent-2); }
+.stk .blip-light.b2 { fill: var(--stk-accent-3); }
 
-/* ---------- badge ---------- */
+/* badge: in Classic a soft tinted tile, like Selective Chat's header icon */
 .stk .stk-badge {
   --tone: var(--stk-accent);
   width: 38px; height: 38px; flex: none; display: grid; place-items: center;
-  background: var(--tone); color: var(--stk-tone-ink);
-  border-radius: var(--stk-badge-radius);
-  box-shadow: var(--stk-badge-shadow);
-  margin: 4px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
+  border-radius: 11px;
 }
 .stk .stk-badge svg { width: 20px; height: 20px; }
 .stk .stk-tone-1 { --tone: var(--stk-accent); }
@@ -123,39 +170,39 @@
 .stk .stk-tone-3 { --tone: var(--stk-accent-3); }
 .stk .stk-tone-4 { --tone: var(--stk-accent-4); }
 
-/* ---------- toolbar + buttons ---------- */
+/* toolbar + buttons */
 .stk .stk-toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
 .stk .stk-btn {
   appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 38px; padding: 7px 13px; margin: 0;
-  font: 700 .78rem/1 var(--stk-font-body);
-  color: var(--stk-on-surface); background: var(--stk-surface-2);
+  font: 600 .82rem/1 var(--stk-font-body);
+  color: var(--stk-ink); background: var(--stk-surface-2);
   border: var(--stk-bw) solid var(--stk-btn-line); border-radius: var(--stk-radius-btn);
   box-shadow: var(--stk-btn-shadow); cursor: pointer; white-space: nowrap;
-  transition: transform .08s ease, box-shadow .08s ease, background .15s, color .15s, opacity .15s;
+  transition: transform .08s ease, box-shadow .08s ease, background .15s, color .15s, border-color .15s, opacity .15s;
 }
 .stk .stk-btn svg { width: 16px; height: 16px; flex: none; }
-.stk .stk-btn:hover:not(:disabled) { border-color: var(--stk-accent-2); }
+.stk .stk-btn:hover:not(:disabled) { border-color: var(--stk-accent-line); }
 .stk .stk-btn:active:not(:disabled) { transform: var(--stk-press); box-shadow: none; }
 .stk .stk-btn-primary {
-  background: linear-gradient(180deg, #ff8f3a, #ff6a0a); color: var(--stk-accent-ink);
-  box-shadow: var(--stk-btn-shadow-primary); border-color: #ff8f3a;
+  background: var(--stk-primary-bg); color: var(--stk-accent-ink);
+  box-shadow: var(--stk-btn-shadow-primary); border-color: var(--stk-primary-line);
 }
-.stk .stk-btn-primary:hover:not(:disabled) { border-color: #ffd08a; }
+.stk .stk-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .stk .stk-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .stk .stk-iconbtn { width: 38px; padding: 0; }
 .stk .stk-btn-ghost { background: transparent; box-shadow: none; }
 .stk .stk-btn.is-busy svg { animation: stk-spin 1s linear infinite; }
-
-.stk .stk-btn:focus-visible, .stk .stk-switch input:focus-visible + .stk-track, .stk .stk-field input:focus-visible {
+.stk .stk-btn:focus-visible, .stk .stk-switch input:focus-visible + .stk-track,
+.stk .stk-field input:focus-visible, .stk .stk-seg button:focus-visible {
   outline: 2px solid var(--stk-accent); outline-offset: 2px;
 }
 
-/* ---------- extension rows ---------- */
+/* extension rows */
 .stk .stk-list { display: flex; flex-direction: column; gap: 9px; }
 .stk .stk-item {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 11px; padding: 10px 10px 10px 8px;
-  background: var(--stk-surface); color: var(--stk-on-surface);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 11px; padding: 10px 10px 10px 9px;
+  background: var(--stk-surface); color: var(--stk-ink);
   border: var(--stk-bw) solid var(--stk-item-line); border-radius: var(--stk-radius);
   transition: border-color .2s, box-shadow .2s;
 }
@@ -164,17 +211,17 @@
 .stk .stk-item-main { display: flex; align-items: center; gap: 11px; flex: 1 1 220px; min-width: 0; }
 .stk .stk-item-text { flex: 1; min-width: 0; }
 .stk .stk-item-text b { display: block; font-family: var(--stk-font-display); font-weight: var(--stk-display-weight); font-size: .98rem; line-height: 1.2; overflow-wrap: anywhere; }
-.stk .stk-item-text small { display: block; color: var(--stk-on-surface-muted); font-size: .74rem; margin-top: 2px; }
+.stk .stk-item-text small { display: block; color: var(--stk-muted); font-size: .76rem; margin-top: 2px; }
 .stk .stk-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
 .stk .stk-item-actions { display: flex; align-items: center; gap: 7px; margin-left: auto; }
 
-.stk .stk-ver { font-family: var(--stk-font-mono); font-size: .68rem; color: var(--stk-on-surface-muted); padding: 1px 7px; border-radius: 999px; background: rgba(247, 232, 201, .08); }
+.stk .stk-ver { font-family: var(--stk-font-mono); font-size: .68rem; color: var(--stk-muted); padding: 1px 7px; border-radius: 999px; background: var(--stk-surface-2); }
 .stk .stk-ver.is-new { color: var(--stk-accent-ink); background: var(--stk-accent-2); }
 .stk .stk-state {
-  font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
   padding: 2px 8px; border-radius: 999px; border: var(--stk-bw) solid currentColor;
 }
-.stk .stk-state.s-ok { color: #4cc4b4; }
+.stk .stk-state.s-ok { color: var(--stk-ok); }
 .stk .stk-state.s-update { color: var(--stk-accent); }
 .stk .stk-state.s-missing { color: var(--stk-muted); border-style: dashed; }
 .stk .stk-state.s-off { color: var(--stk-muted); }
@@ -182,59 +229,113 @@
 .stk .stk-state.s-unknown { color: var(--stk-muted); border-style: dotted; }
 .stk .stk-state.s-busy { color: var(--stk-accent-2); animation: stk-twinkle 1.2s ease-in-out infinite; }
 
-/* ---------- switch ---------- */
+/* switch */
 .stk .stk-switch { position: relative; display: inline-flex; flex: none; cursor: pointer; margin: 0; }
 .stk .stk-switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; z-index: 2; }
 .stk .stk-track {
   position: relative; width: 44px; height: 26px; border-radius: 999px;
-  background: var(--stk-track-off); border: var(--stk-bw) solid var(--stk-btn-line); transition: background .2s;
+  background: var(--stk-surface-2); border: var(--stk-bw) solid var(--stk-btn-line); transition: background .2s;
 }
 .stk .stk-track::before {
-  content: ""; position: absolute; top: 2.5px; left: 3px; width: 17px; height: 17px;
+  content: ""; position: absolute; top: 50%; left: 3px; width: 18px; height: 18px; margin-top: -9px;
   border-radius: 50%; background: var(--stk-knob);
   transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s;
 }
-.stk .stk-switch input:checked + .stk-track { background: var(--stk-track-on); }
+.stk .stk-switch input:checked + .stk-track { background: var(--stk-track-on); border-color: var(--stk-accent-line); }
 .stk .stk-switch input:checked + .stk-track::before { transform: translateX(17px); background: var(--stk-knob-on); }
 .stk .stk-switch input:disabled { cursor: not-allowed; }
 .stk .stk-switch input:disabled + .stk-track { opacity: .45; }
 
-/* ---------- reload banner ---------- */
-.stk .stk-banner {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 10px 9px 8px;
-  background: var(--stk-surface-2); border: var(--stk-bw) solid var(--stk-accent-2); border-radius: var(--stk-radius);
-  font-size: .8rem; font-weight: 700; animation: stk-toast-in .45s cubic-bezier(.3, 1.5, .5, 1);
+/* segmented control (the Look switch) */
+.stk .stk-seg {
+  display: inline-flex; padding: 3px; gap: 3px;
+  background: var(--stk-surface); border: var(--stk-bw) solid var(--stk-btn-line); border-radius: calc(var(--stk-radius-btn) + 3px);
 }
-.stk .stk-banner .stk-badge { width: 30px; height: 30px; margin: 3px; }
+.stk .stk-seg button {
+  appearance: none; display: inline-flex; align-items: center; gap: 6px; margin: 0; border: 0;
+  min-height: 34px; padding: 6px 13px; border-radius: var(--stk-radius-btn); cursor: pointer;
+  background: transparent; color: var(--stk-muted); font: 600 .8rem var(--stk-font-body);
+  transition: background .15s, color .15s;
+}
+.stk .stk-seg button svg { width: 15px; height: 15px; }
+.stk .stk-seg button:hover { color: var(--stk-ink); }
+.stk .stk-seg button.is-on { background: var(--stk-primary-bg); color: var(--stk-accent-ink); box-shadow: var(--stk-btn-shadow-primary); }
+.stk .stk-look { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.stk .stk-look small { color: var(--stk-muted); font-size: .74rem; flex: 1 1 180px; }
+
+/* reload banner */
+.stk .stk-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 10px 9px 9px;
+  background: var(--stk-accent-soft); border: var(--stk-bw) solid var(--stk-accent-line); border-radius: var(--stk-radius);
+  font-size: .84rem; font-weight: 600; animation: stk-toast-in .45s cubic-bezier(.3, 1.5, .5, 1);
+}
+.stk .stk-banner .stk-badge { width: 30px; height: 30px; }
 .stk .stk-banner .stk-badge svg { width: 16px; height: 16px; }
 .stk .stk-banner-text { flex: 1 1 160px; }
 
-/* ---------- add-a-link field ---------- */
+/* add-a-link field */
 .stk .stk-field {
   display: flex; align-items: center; gap: 8px; padding: 0 5px 0 12px; min-height: 44px;
-  background: var(--stk-surface-2); color: var(--stk-on-surface);
-  border: var(--stk-bw) solid var(--stk-btn-line); border-radius: var(--stk-radius-btn);
+  background: var(--stk-surface); color: var(--stk-ink);
+  border: var(--stk-bw) solid var(--stk-btn-line); border-radius: calc(var(--stk-radius-btn) + 3px);
   box-shadow: var(--stk-btn-shadow);
 }
-.stk .stk-field:focus-within { border-color: var(--stk-accent); }
-.stk .stk-field > svg { width: 18px; height: 18px; color: var(--stk-on-surface-muted); flex: none; }
+.stk .stk-field:focus-within { border-color: var(--stk-accent-line); }
+.stk .stk-field > svg { width: 18px; height: 18px; color: var(--stk-muted); flex: none; }
 .stk .stk-field input {
   flex: 1; min-width: 0; margin: 0; padding: 8px 0; border: 0; outline: 0; box-shadow: none;
-  background: transparent; color: inherit; font: 400 .82rem var(--stk-font-body);
+  background: transparent; color: inherit; font: 400 .86rem var(--stk-font-body);
 }
 .stk .stk-field input::placeholder { color: var(--stk-muted); opacity: .8; }
 .stk .stk-field .stk-btn { min-height: 34px; }
-.stk .stk-help { font-size: .72rem; color: var(--stk-muted); margin: 7px 4px 0; }
 
-/* ---------- footer ---------- */
-.stk .stk-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; padding-right: 58px; border-top: var(--stk-bw) dashed var(--stk-divider); flex-wrap: wrap; font-size: .76rem; color: var(--stk-muted); }
+/* footer */
+.stk .stk-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: var(--stk-bw) solid var(--stk-divider); flex-wrap: wrap; font-size: .8rem; color: var(--stk-muted); }
 .stk .stk-count { margin-right: auto; }
-.stk .stk-count b { font-family: var(--stk-font-display); font-weight: 400; font-size: 1.3rem; color: var(--stk-accent-2); margin-right: 4px; }
+.stk .stk-count b { font-family: var(--stk-font-display); font-weight: 700; font-size: 1.2rem; color: var(--stk-accent); margin-right: 4px; }
 
-/* ---------- empty state ---------- */
-.stk .stk-empty { text-align: center; padding: 6px 10px; color: var(--stk-muted); font-size: .78rem; }
+/* empty state */
+.stk .stk-empty { text-align: center; padding: 6px 10px; color: var(--stk-muted); font-size: .82rem; }
 
-/* ---------- motion ---------- */
+/* =====================================================================
+   SPACE AGE extras (decoration the Classic look does not have)
+   ===================================================================== */
+body.starkit-space-age .stk .stk-panel { padding: 14px 14px 18px; }
+body.starkit-space-age .stk .stk-head {
+  padding-bottom: 20px;
+  background:
+    linear-gradient(#f2b636 0 0) left calc(100% - 10px) / 100% 3px no-repeat,
+    linear-gradient(#ff7a1a 0 0) left calc(100% - 5px) / 100% 3px no-repeat,
+    linear-gradient(#e2412b 0 0) left bottom / 100% 3px no-repeat;
+}
+body.starkit-space-age .stk .stk-sub,
+body.starkit-space-age .stk .stk-label { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; }
+body.starkit-space-age .stk .stk-label { font-weight: 700; }
+body.starkit-space-age .stk .stk-mascot { animation: stk-bob 3.2s ease-in-out infinite; }
+body.starkit-space-age .stk .blip-light { animation: stk-twinkle 1.6s ease-in-out infinite; }
+body.starkit-space-age .stk .blip-light.b2 { animation-delay: .8s; }
+body.starkit-space-age .stk .stk-badge {
+  margin: 4px;
+  color: var(--stk-accent-ink);
+  background: var(--tone);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #1f1510, 0 0 0 5px var(--stk-accent-2);
+}
+body.starkit-space-age .stk .stk-banner .stk-badge { margin: 3px; }
+body.starkit-space-age .stk .stk-btn { font-weight: 700; font-size: .78rem; }
+body.starkit-space-age .stk .stk-btn:hover:not(:disabled) { border-color: var(--stk-accent-2); }
+body.starkit-space-age .stk .stk-btn-primary:hover:not(:disabled) { border-color: #ffd08a; filter: none; }
+body.starkit-space-age .stk .stk-seg button { font-weight: 700; }
+body.starkit-space-age .stk .stk-banner { background: var(--stk-surface-2); border-color: var(--stk-accent-2); }
+body.starkit-space-age .stk .stk-field { background: var(--stk-surface-2); }
+body.starkit-space-age .stk .stk-field input { font-size: .82rem; }
+body.starkit-space-age .stk .stk-ver { background: rgba(247, 232, 201, .08); }
+body.starkit-space-age .stk .stk-state { font-size: .6rem; letter-spacing: .1em; }
+body.starkit-space-age .stk .stk-foot { border-top-style: dashed; padding-right: 58px; font-size: .76rem; }
+body.starkit-space-age .stk .stk-count b { font-weight: 400; font-size: 1.3rem; color: var(--stk-accent-2); }
+
+/* motion */
 @keyframes stk-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
 @keyframes stk-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes stk-spin { to { transform: rotate(360deg); } }

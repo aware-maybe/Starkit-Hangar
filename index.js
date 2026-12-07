@@ -10,7 +10,11 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.0.0';
+const HANGAR_VERSION = '1.1.0';
+
+/** Shared by every Starkit extension: extensionSettings.starkit.style is 'space-age' or 'classic'. */
+const LOOK_KEY = 'starkit';
+const LOOK_CLASS = 'starkit-space-age';
 
 /** The extensions the hangar ships with. */
 const CATALOG = [
@@ -56,6 +60,7 @@ const ICONS = {
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15.5" cy="8" r="1.2"/>',
     power: '<path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/>',
     github: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
 };
@@ -197,6 +202,27 @@ function settings() {
 
 function save() {
     ctx().saveSettingsDebounced();
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Look (Space Age or Classic), shared by the whole Starkit family
+ * ---------------------------------------------------------------------------------------- */
+function getLook() {
+    return ctx().extensionSettings?.[LOOK_KEY]?.style === 'classic' ? 'classic' : 'space-age';
+}
+
+/** Puts the saved look on <body>. Every Starkit extension styles itself from that class. */
+function applyLook() {
+    document.body.classList.toggle(LOOK_CLASS, getLook() === 'space-age');
+}
+
+function setLook(look) {
+    const all = ctx().extensionSettings;
+    if (!all[LOOK_KEY] || typeof all[LOOK_KEY] !== 'object') all[LOOK_KEY] = {};
+    all[LOOK_KEY].style = look === 'classic' ? 'classic' : 'space-age';
+    save();
+    applyLook();
+    render();
 }
 
 function disabledList() {
@@ -609,6 +635,15 @@ function render() {
           <button class="stk-btn stk-btn-primary" type="submit">${icon('plus')}Add</button>
         </form>
 
+        <div class="stk-label">Look</div>
+        <div class="stk-look">
+          <div class="stk-seg" role="group" aria-label="Look for all Starkit extensions">
+            <button type="button" data-act="look" data-look="space-age" class="${getLook() === 'space-age' ? 'is-on' : ''}" aria-pressed="${getLook() === 'space-age'}">${icon('rocket')}Space Age</button>
+            <button type="button" data-act="look" data-look="classic" class="${getLook() === 'classic' ? 'is-on' : ''}" aria-pressed="${getLook() === 'classic'}">${icon('palette')}Classic</button>
+          </div>
+          <small>${getLook() === 'space-age' ? 'Retro \'72 look on every Starkit extension.' : 'Every Starkit extension follows your SillyTavern theme.'}</small>
+        </div>
+
         <div class="stk-foot">
           <span class="stk-count"><b>${installed}</b>of ${ships.length} docked</span>
           <label class="stk-switch" title="Check for updates when SillyTavern loads"><input type="checkbox" data-act="check-on-load" ${settings().checkOnLoad ? 'checked' : ''} aria-label="Check for updates on load"><span class="stk-track"></span></label>
@@ -632,6 +667,7 @@ function onClick(event) {
         case 'uninstall': return ship && uninstallShip(ship);
         case 'unlist': return ship && removeLink(ship);
         case 'reload': return location.reload();
+        case 'look': return setLook(target.dataset.look);
     }
 }
 
@@ -676,7 +712,7 @@ function mount() {
           <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
         </div>
         <div class="inline-drawer-content">
-          <div class="stk stk-retro" id="starkit_hangar_root"></div>
+          <div class="stk" id="starkit_hangar_root"></div>
         </div>
       </div>`;
     host.prepend(wrapper);
@@ -689,6 +725,7 @@ function mount() {
 }
 
 async function init() {
+    applyLook();
     settings();
     buildShips();
     if (!mount()) {

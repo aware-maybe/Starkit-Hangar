@@ -1,6 +1,6 @@
 # Starkit Hangar
 
-A docking bay for the Starkit family of SillyTavern extensions, styled in the Space Age '72 look. It sits at the top of SillyTavern's Extensions panel and lets you install, update, power down and uninstall these extensions straight from their GitHub links:
+A docking bay for the Starkit family of SillyTavern extensions. It sits at the top of SillyTavern's Extensions panel and lets you install, update, power down and uninstall these extensions straight from their GitHub links:
 
 Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search) and Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile).
 
@@ -24,6 +24,10 @@ Installing, updating, uninstalling and switching an extension on or off all need
 
 Extensions are installed for your user only. An extension that an admin installed for all users is marked "All users" and can only be updated or removed from an admin account.
 
+## Look
+
+The Look switch at the bottom of the hangar changes every Starkit extension at once. Space Age, the default, is the retro '72 style. Classic follows your SillyTavern theme, the way Selective Chat Export has always looked. The change shows straight away with no reload, and the choice is saved in your SillyTavern settings (`extensionSettings.starkit.style`). Each extension also reads that setting by itself, so it keeps its look even without the hangar installed.
+
 ## Files
 
-`index.js` holds the logic and the panel markup, `style.css` holds the Space Age '72 skin scoped under `.stk` so it never touches SillyTavern's own styling, and `fonts/` holds Righteous and Space Mono so the look works offline (both under the SIL Open Font License, see `fonts/OFL.txt`).
+`index.js` holds the logic and the panel markup, `style.css` holds both looks, scoped under `.stk` so it never touches SillyTavern's own styling, and `fonts/` holds Righteous and Space Mono so the look works offline (both under the SIL Open Font License, see `fonts/OFL.txt`).
