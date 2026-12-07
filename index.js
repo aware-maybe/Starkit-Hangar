@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.2.0';
+const HANGAR_VERSION = '1.3.0';
 
 /** Shared by every Starkit extension: extensionSettings.starkit.style is 'space-age' or 'classic'. */
 const LOOK_KEY = 'starkit';
@@ -47,6 +47,13 @@ const CATALOG = [
         icon: 'spark',
         tone: 4,
     },
+    {
+        url: 'https://github.com/aware-maybe/Sillytavern-Ui-tweaks',
+        name: 'Lorebook Mobile',
+        blurb: 'A phone-friendly lorebook editor',
+        icon: 'book',
+        tone: 3,
+    },
 ];
 
 const DEFAULT_SETTINGS = Object.freeze({
@@ -69,6 +76,7 @@ const ICONS = {
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15.5" cy="8" r="1.2"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/>',
     power: '<path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/>',
     github: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
 };
@@ -274,7 +282,10 @@ function buildShips() {
     const previous = new Map(ships.map(s => [s.url.toLowerCase(), s]));
     const list = [
         ...CATALOG.map(item => ({ ...item, custom: false })),
-        ...settings().customLinks.map(url => ({
+        ...settings().customLinks
+            // A link added by hand that is now part of the fleet is shown once, in the fleet.
+            .filter(url => !CATALOG.some(item => item.url.toLowerCase() === url.toLowerCase()))
+            .map(url => ({
             url,
             name: ownerRepoFromUrl(url).repo,
             blurb: url.replace(/^https:\/\//, ''),

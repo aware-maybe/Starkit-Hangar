@@ -2,7 +2,7 @@
 
 A docking bay for the Starkit family of SillyTavern extensions. It sits at the top of SillyTavern's Extensions panel and lets you install, update, power down and uninstall these extensions straight from their GitHub links:
 
-Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search) and Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile).
+Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search), Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile) and Lorebook Mobile (https://github.com/aware-maybe/Sillytavern-Ui-tweaks).
 
 You can also paste any other SillyTavern extension's GitHub link into the "Other ships" box and the hangar will look after that one too.
 
