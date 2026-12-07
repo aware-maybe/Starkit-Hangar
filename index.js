@@ -50,7 +50,7 @@ const CATALOG = [
     {
         url: 'https://github.com/aware-maybe/Sillytavern-Ui-tweaks',
         name: 'Lorebook Mobile',
-        blurb: 'Fit the lorebook editor to a phone',
+        blurb: 'A phone-friendly lorebook editor',
         icon: 'book',
         tone: 3,
     },
@@ -68,7 +68,6 @@ const ICONS = {
     rocket: '<path d="M12 2.5c3.2 2.2 5 5.8 5 9.8L15 16H9l-2-3.7c0-4 1.8-7.6 5-9.8z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M7.2 13 4 16.5V19l4.2-2M16.8 13 20 16.5V19l-4.2-2M10 19.5l2 2.5 2-2.5"/>',
     scope: '<path d="M3.5 13.5 14 8l2.2 4.3-10.5 5.4z"/><path d="m14 8 4.5-2.3 2.2 4.3-4.5 2.3"/><path d="M10.5 15.8 8 22M11.5 15.3 14.5 22"/>',
     spark: '<path fill="currentColor" stroke="none" d="M11 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/><path fill="currentColor" stroke="none" d="M19 15c.3 2 1.1 2.8 3 3-1.9.2-2.7 1-3 3-.3-2-1.1-2.8-3-3 1.9-.2 2.7-1 3-3z"/>',
-    book: '<path d="M4.5 5.5c2.5-1.3 5-1.3 7.5 0 2.5-1.3 5-1.3 7.5 0v13c-2.5-1.3-5-1.3-7.5 0-2.5-1.3-5-1.3-7.5 0z"/><path d="M12 5.5v13"/>',
     satellite: '<path d="m13 7 4 4-6 6-4-4z"/><path d="m9 5 2 2M5 9l2 2M17 13l2 2M13 17l2 2"/><path d="M15.5 4.5a4 4 0 0 1 4 4M15.5 1.5a7 7 0 0 1 7 7"/><path d="m7 17-3 3"/>',
     download: '<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>',
@@ -77,6 +76,7 @@ const ICONS = {
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15.5" cy="8" r="1.2"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/>',
     power: '<path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/>',
     github: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
 };
@@ -282,8 +282,10 @@ function buildShips() {
     const previous = new Map(ships.map(s => [s.url.toLowerCase(), s]));
     const list = [
         ...CATALOG.map(item => ({ ...item, custom: false })),
-        // a link added by hand that has since joined the catalog shows once, as the catalog entry
-        ...settings().customLinks.filter(url => !CATALOG.some(item => item.url.toLowerCase() === url.toLowerCase())).map(url => ({
+        ...settings().customLinks
+            // A link added by hand that is now part of the fleet is shown once, in the fleet.
+            .filter(url => !CATALOG.some(item => item.url.toLowerCase() === url.toLowerCase()))
+            .map(url => ({
             url,
             name: ownerRepoFromUrl(url).repo,
             blurb: url.replace(/^https:\/\//, ''),
