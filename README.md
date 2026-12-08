@@ -2,7 +2,7 @@
 
 A docking bay for the Starkit family of SillyTavern extensions. It sits at the top of SillyTavern's Extensions panel and lets you install, update, power down and uninstall these extensions straight from their GitHub links:
 
-Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search), Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile) and Lorebook Mobile (https://github.com/aware-maybe/Sillytavern-Ui-tweaks).
+Selective Chat Export (https://github.com/aware-maybe/selective-chat), Preset & Chat Search (https://github.com/aware-maybe/Sillytavern-search), Mobile Text Shortcuts (https://github.com/aware-maybe/SillyTaver-Shortcuts-mobile) and Mobile UI Tweaks (https://github.com/aware-maybe/Sillytavern-Ui-tweaks).
 
 You can also paste any other SillyTavern extension's GitHub link into the "Other ships" box and the hangar will look after that one too.
 
@@ -28,7 +28,7 @@ Extensions are installed for your user only. An extension that an admin installe
 
 There are two Look switches at the bottom of the hangar, and two more at the bottom of each Starkit extension's settings. "Extension panels" covers the settings panels; "Outside the panels" covers everything else, such as the search bars, the shortcut bar and the export picker. Each can be Space Age (the default, a retro '72 style) or Classic (follows your SillyTavern theme, the way Selective Chat Export has always looked), so you can, for example, keep the panels Classic and use Space Age only on the search bars.
 
-The switches in an extension's settings change that extension only. The switches in the hangar change every Starkit extension at once and replace any choice an extension had of its own; if some extensions are set differently from the hangar, the hangar says so under the switch. Changes show straight away with no reload. The hangar's choice is saved in `extensionSettings.starkit.panelStyle` and `extensionSettings.starkit.style`, and each extension's own choice in `extensionSettings.starkit.ships.<id>` (`sce`, `stps` or `mts`). Each extension reads those settings by itself, so it keeps its look even without the hangar installed. Lorebook Mobile is the exception: it only rearranges SillyTavern's own lorebook editor and always keeps your theme, so it has no Look switches and ignores them.
+The switches in an extension's settings change that extension only. The switches in the hangar change every Starkit extension at once and replace any choice an extension had of its own; if some extensions are set differently from the hangar, the hangar says so under the switch. Changes show straight away with no reload. The hangar's choice is saved in `extensionSettings.starkit.panelStyle` and `extensionSettings.starkit.style`, and each extension's own choice in `extensionSettings.starkit.ships.<id>` (`sce`, `stps`, `mts` or `mut`). Each extension reads those settings by itself, so it keeps its look even without the hangar installed. Mobile UI Tweaks only has the panel switch: it draws nothing of its own outside its settings, and its lorebook and chat box tweaks always keep your SillyTavern theme.
 
 ## Files
 
