@@ -10,18 +10,20 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.3.0';
+const HANGAR_VERSION = '1.4.0';
 
-/** Shared by every Starkit extension: extensionSettings.starkit.style is 'space-age' or 'classic'. */
-const LOOK_KEY = 'starkit';
 /**
- * Two switches, both shared by every Starkit extension:
+ * The look of every Starkit extension, saved in extensionSettings.starkit:
  *   panelStyle  the extension panels (this hangar and each extension's settings)
  *   style       everything outside them (search bars, the shortcut bar, popups)
+ * Each extension also has its own two switches, saved in extensionSettings.starkit.ships.<id>,
+ * which change only that extension. The hangar's switches set every extension at once: they
+ * save the choice here and clear each extension's own, so all of them follow it.
  */
+const LOOK_KEY = 'starkit';
 const LOOKS = [
-    { key: 'panelStyle', cls: 'starkit-space-age-panels', label: 'Extension panels', hint: 'This hangar and each extension\'s settings' },
-    { key: 'style', cls: 'starkit-space-age', label: 'Outside the panels', hint: 'Search bars, the shortcut bar and popups' },
+    { key: 'panelStyle', cls: 'stk-space-age-panels', label: 'Extension panels', hint: 'This hangar and every extension\'s settings' },
+    { key: 'style', cls: null, label: 'Outside the panels', hint: 'Every extension\'s search bars, shortcut bar and popups' },
 ];
 
 /** The extensions the hangar ships with. */
@@ -230,18 +232,33 @@ function getLook(key) {
     return value === 'classic' ? 'classic' : 'space-age';
 }
 
-/** Puts the saved looks on <body>. Every Starkit extension styles itself from those classes. */
+/** True when an extension has its own choice for this switch that differs from the hangar's. */
+function lookDiffers(key) {
+    const ships = ctx().extensionSettings?.[LOOK_KEY]?.ships;
+    if (!ships || typeof ships !== 'object') return false;
+    const current = getLook(key);
+    return Object.values(ships).some(own => own && own[key] && own[key] !== current);
+}
+
+/** Puts the hangar's own look on <body>. Each extension puts its own classes there itself. */
 function applyLook() {
-    for (const look of LOOKS) document.body.classList.toggle(look.cls, getLook(look.key) === 'space-age');
+    for (const look of LOOKS) {
+        if (look.cls) document.body.classList.toggle(look.cls, getLook(look.key) === 'space-age');
+    }
 }
 
 function setLook(key, value) {
     const all = ctx().extensionSettings;
     if (!all[LOOK_KEY] || typeof all[LOOK_KEY] !== 'object') all[LOOK_KEY] = {};
     all[LOOK_KEY][key] = value === 'classic' ? 'classic' : 'space-age';
+    // Every extension follows the hangar again for this switch.
+    const ships = all[LOOK_KEY].ships;
+    if (ships && typeof ships === 'object') {
+        for (const own of Object.values(ships)) if (own && typeof own === 'object') delete own[key];
+    }
     save();
     applyLook();
-    // Every Starkit extension's own copy of the switches listens for this and redraws.
+    // Every Starkit extension listens for this, restyles itself and redraws its switches.
     document.dispatchEvent(new CustomEvent('starkit:look'));
 }
 
@@ -658,13 +675,13 @@ function render() {
           <button class="stk-btn stk-btn-primary" type="submit">${icon('plus')}Add</button>
         </form>
 
-        <div class="stk-label">Look</div>
+        <div class="stk-label">Look · every extension</div>
         <div class="stk-looks">
           ${LOOKS.map(look => {
               const current = getLook(look.key);
               const btn = (value, ico, text) => `<button type="button" data-act="look" data-key="${look.key}" data-look="${value}" class="${current === value ? 'is-on' : ''}" aria-pressed="${current === value}">${icon(ico)}${text}</button>`;
               return `<div class="stk-look">
-                <div class="stk-look-text"><b>${look.label}</b><small>${look.hint}</small></div>
+                <div class="stk-look-text"><b>${look.label}</b><small>${look.hint}${lookDiffers(look.key) ? '. Some extensions are set differently; choosing here resets them' : ''}</small></div>
                 <div class="stk-seg" role="group" aria-label="${look.label}">${btn('space-age', 'rocket', 'Space Age')}${btn('classic', 'palette', 'Classic')}</div>
               </div>`;
           }).join('')}

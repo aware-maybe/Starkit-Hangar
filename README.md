@@ -26,7 +26,9 @@ Extensions are installed for your user only. An extension that an admin installe
 
 ## Look
 
-There are two Look switches at the bottom of the hangar, and the same two at the bottom of each Starkit extension's settings. "Extension panels" covers the hangar and each extension's settings; "Outside the panels" covers everything else, such as the search bars, the shortcut bar and the export picker. Each can be Space Age (the default, a retro '72 style) or Classic (follows your SillyTavern theme, the way Selective Chat Export has always looked), so you can, for example, keep the panels Classic and use Space Age only on the search bars. Changes show straight away with no reload, every copy of the switches stays in step, and the choice is saved in your SillyTavern settings (`extensionSettings.starkit.panelStyle` and `extensionSettings.starkit.style`). Each extension also reads those settings by itself, so it keeps its look even without the hangar installed.
+There are two Look switches at the bottom of the hangar, and two more at the bottom of each Starkit extension's settings. "Extension panels" covers the settings panels; "Outside the panels" covers everything else, such as the search bars, the shortcut bar and the export picker. Each can be Space Age (the default, a retro '72 style) or Classic (follows your SillyTavern theme, the way Selective Chat Export has always looked), so you can, for example, keep the panels Classic and use Space Age only on the search bars.
+
+The switches in an extension's settings change that extension only. The switches in the hangar change every Starkit extension at once and replace any choice an extension had of its own; if some extensions are set differently from the hangar, the hangar says so under the switch. Changes show straight away with no reload. The hangar's choice is saved in `extensionSettings.starkit.panelStyle` and `extensionSettings.starkit.style`, and each extension's own choice in `extensionSettings.starkit.ships.<id>` (`sce`, `stps` or `mts`). Each extension reads those settings by itself, so it keeps its look even without the hangar installed.
 
 ## Files
 
