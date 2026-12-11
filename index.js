@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.5.0';
+const HANGAR_VERSION = '1.6.0';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:
@@ -68,7 +68,25 @@ const CATALOG = [
 const DEFAULT_SETTINGS = Object.freeze({
     customLinks: [],
     checkOnLoad: true,
+    // Which branch of the Starkit extensions is installed: 'main' or 'testing'.
+    // Tapping the alien seven times switches between them.
+    channel: 'main',
 });
+
+/** Branches the alien switches between. */
+const CHANNELS = { main: 'main', testing: 'testing' };
+const ALIEN_TAPS = 7;
+/** Taps further apart than this start the count again. */
+const ALIEN_TAP_GAP_MS = 1500;
+/** This extension's own folder, read from where SillyTavern loaded it. */
+const HANGAR_FOLDER = (() => {
+    try {
+        const match = decodeURIComponent(new URL(import.meta.url).pathname).match(/\/third-party\/([^/]+)\//);
+        return match ? match[1] : 'Starkit-Hangar';
+    } catch {
+        return 'Starkit-Hangar';
+    }
+})();
 
 /* ------------------------------------------------------------------------------------------
  * Icons (from the Starkit sprite)
@@ -374,10 +392,18 @@ async function readLocalManifest(ship) {
     }
 }
 
+function channel() {
+    return settings().channel === CHANNELS.testing ? CHANNELS.testing : CHANNELS.main;
+}
+
 async function readRemoteManifest(ship) {
     const { owner, repo } = ownerRepoFromUrl(ship.url);
+    const raw = branch => fetchJson(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/manifest.json`);
     try {
-        const manifest = await fetchJson(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/manifest.json`);
+        // On testing, a fleet extension's latest version is on its testing branch, if it has one.
+        let manifest = null;
+        if (channel() === CHANNELS.testing && !ship.custom) manifest = await raw(CHANNELS.testing).catch(() => null);
+        manifest ??= await raw('HEAD');
         ship.remoteVersion = manifest?.version ?? null;
         if (ship.custom && manifest?.display_name && ship.where === 'none') ship.name = manifest.display_name;
     } catch {
@@ -450,7 +476,15 @@ async function installShip(ship) {
     }
     await withBusy(ship, 'Launching', async () => {
         try {
-            const result = await api('install', { url: ship.url, global: false });
+            let result;
+            // On testing, fleet extensions are installed from their testing branch when they have one.
+            if (channel() === CHANNELS.testing && !ship.custom) {
+                result = await api('install', { url: ship.url, global: false, branch: CHANNELS.testing }).catch(error => {
+                    if (error.status === 409) throw error;
+                    return null;
+                });
+            }
+            result ??= await api('install', { url: ship.url, global: false });
             ship.where = 'local';
             if (result?.folderName) ship.folder = result.folderName;
             ship.localVersion = result?.version ?? ship.remoteVersion;
@@ -620,6 +654,107 @@ function shipActions(ship, index) {
     return out.join('');
 }
 
+/* ------------------------------------------------------------------------------------------
+ * Branch switching: tap the alien seven times
+ * ---------------------------------------------------------------------------------------- */
+let alienTaps = 0;
+let alienLastTap = 0;
+let switching = false;
+let alienToast = null;
+
+function onAlienTap() {
+    if (switching) return;
+    const now = Date.now();
+    alienTaps = now - alienLastTap > ALIEN_TAP_GAP_MS ? 1 : alienTaps + 1;
+    alienLastTap = now;
+    const target = channel() === CHANNELS.testing ? CHANNELS.main : CHANNELS.testing;
+    const left = ALIEN_TAPS - alienTaps;
+    root?.querySelector('.stk-alien')?.classList.remove('is-poked');
+    void root?.querySelector('.stk-alien')?.offsetWidth;
+    root?.querySelector('.stk-alien')?.classList.add('is-poked');
+    if (left <= 0) {
+        alienTaps = 0;
+        switchChannel(target);
+    } else if (left <= 3) {
+        // Replace the last count rather than stacking them.
+        if (alienToast) window.toastr?.clear?.(alienToast);
+        alienToast = window.toastr?.info?.(`${left} more tap${left === 1 ? '' : 's'} to switch to the ${target} branch.`, 'Blip', { timeOut: 1800 }) ?? null;
+    }
+}
+
+/** Every installed Starkit extension, plus the hangar itself, with where each is installed. */
+async function channelTargets() {
+    const found = await api('discover');
+    const byFolder = new Map();
+    for (const entry of Array.isArray(found) ? found : []) {
+        if (entry?.type !== 'local' && entry?.type !== 'global') continue;
+        const folder = String(entry.name || '').replace(/^third-party\//, '');
+        byFolder.set(folder.toLowerCase(), { folder, global: entry.type === 'global' });
+    }
+    const list = [];
+    const hangar = byFolder.get(HANGAR_FOLDER.toLowerCase());
+    if (hangar) list.push({ name: 'Starkit Hangar', ...hangar });
+    for (const ship of ships.filter(s => !s.custom)) {
+        const hit = byFolder.get(ship.folder.toLowerCase());
+        if (hit) list.push({ name: ship.name, ...hit });
+    }
+    return list;
+}
+
+/** Checks out the target branch in one extension's folder and pulls its latest commits. */
+async function switchOne(item, target) {
+    const body = { extensionName: item.folder, global: item.global };
+    const branches = await api('branches', body);
+    const names = (Array.isArray(branches) ? branches : []).map(b => String(b?.name ?? ''));
+    const current = (Array.isArray(branches) ? branches : []).find(b => b?.current)?.name;
+    if (!names.includes(`origin/${target}`) && !names.includes(target)) return 'missing';
+    if (current === target) {
+        await api('update', body);
+        return 'already';
+    }
+    await api('switch', { ...body, branch: names.includes(`origin/${target}`) ? `origin/${target}` : target });
+    // A local branch left from an earlier switch can be behind: bring it up to date.
+    await api('update', body);
+    return 'switched';
+}
+
+async function switchChannel(target) {
+    if (switching) return;
+    switching = true;
+    render();
+    const done = [];
+    const missing = [];
+    const failed = [];
+    try {
+        const list = await channelTargets();
+        for (const item of list) {
+            try {
+                const outcome = await switchOne(item, target);
+                if (outcome === 'missing') missing.push(item.name);
+                else done.push(item.name);
+            } catch (error) {
+                console.error(`[${MODULE}] could not switch ${item.folder} to ${target}`, error);
+                failed.push(`${item.name} (${error.status === 403 ? 'installed for all users, so only an admin can switch it' : error.status === 404 ? 'this SillyTavern cannot switch branches; update SillyTavern' : error.message})`);
+            }
+        }
+        settings().channel = target;
+        save();
+        needsReload = true;
+        const parts = [`${done.length} on the ${target} branch.`];
+        if (missing.length) parts.push(`No ${target} branch, left as they were: ${missing.join(', ')}.`);
+        if (failed.length) parts.push(`Could not switch: ${failed.join('; ')}.`);
+        parts.push('Reload to launch them.');
+        toast(failed.length ? 'warning' : 'success', parts.join(' '), target === CHANNELS.testing ? 'Switched to testing' : 'Back on main');
+    } catch (error) {
+        console.error(`[${MODULE}] branch switch failed`, error);
+        toast('error', String(error.message || error), 'Could not switch branches');
+    } finally {
+        switching = false;
+        render();
+        checkAll({ quiet: true });
+    }
+}
+
 function render() {
     if (!root) return;
     const installed = ships.filter(s => s.where !== 'none').length;
@@ -627,7 +762,8 @@ function render() {
     const missing = ships.filter(s => s.where === 'none').length;
 
     let status;
-    if (checking) status = 'Scanning the skies';
+    if (switching) status = `Switching to the ${channel() === CHANNELS.testing ? CHANNELS.main : CHANNELS.testing} branch`;
+    else if (checking) status = 'Scanning the skies';
     else if (waiting) status = `${waiting} update${waiting === 1 ? '' : 's'} waiting on the pad`;
     else if (installed === 0) status = 'Hangar empty · ready for launch';
     else status = `${installed} docked · all systems go`;
@@ -651,11 +787,12 @@ function render() {
     root.innerHTML = `
       <div class="stk-panel">
         <div class="stk-head">
-          ${MASCOT}
+          <button type="button" class="stk-alien" data-act="alien" aria-label="Blip the alien">${MASCOT}</button>
           <div class="stk-head-text">
             <div class="stk-title">Starkit Hangar</div>
             <div class="stk-sub">${escapeHtml(status)}</div>
           </div>
+          ${channel() === CHANNELS.testing ? '<span class="stk-tag stk-tag-testing" title="The Starkit extensions are on their testing branch. Tap the alien seven times to go back to main.">Testing</span>' : ''}
           <span class="stk-tag">v${HANGAR_VERSION}</span>
         </div>
 
@@ -718,6 +855,7 @@ function onClick(event) {
         case 'uninstall': return ship && uninstallShip(ship);
         case 'unlist': return ship && removeLink(ship);
         case 'reload': return location.reload();
+        case 'alien': return onAlienTap();
         case 'look': return setLook(target.dataset.key, target.dataset.look);
     }
 }

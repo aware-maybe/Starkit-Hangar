@@ -24,6 +24,10 @@ Installing, updating, uninstalling and switching an extension on or off all need
 
 Extensions are installed for your user only. An extension that an admin installed for all users is marked "All users" and can only be updated or removed from an admin account.
 
+## Testing branch
+
+Every Starkit extension has a `testing` branch where new things land before they reach `main`. Tap the alien at the top of the hangar seven times in a row (with no more than a second and a half between taps) to switch the hangar and every installed Starkit extension to their testing branch; after the fourth tap it counts down the taps left. Do it again to go back to main. The hangar checks out the branch in each extension's folder and pulls its latest commits, then asks you to reload. A "Testing" tag sits next to the version while you are on testing, update checks look at the testing branch, and Starkit extensions you install from the hangar come from it too. An extension without a testing branch, or one you added under Other ships, stays as it is. Extensions installed for all users can only be switched from an admin account, and switching needs a SillyTavern recent enough to change an extension's branch (its own Manage Extensions list has a branch switcher).
+
 ## Look
 
 There are two Look switches at the bottom of the hangar, and two more at the bottom of each Starkit extension's settings. "Extension panels" covers the settings panels; "Outside the panels" covers everything else, such as the search bars, the shortcut bar and the export picker. Each can be Space Age (the default, a retro '72 style) or Classic (follows your SillyTavern theme, the way Selective Chat Export has always looked), so you can, for example, keep the panels Classic and use Space Age only on the search bars.

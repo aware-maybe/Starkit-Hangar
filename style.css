@@ -149,6 +149,23 @@ body.stk-space-age-panels .stk {
 
 /* mascot */
 .stk .stk-mascot { width: 44px; height: 44px; flex: none; overflow: visible; }
+/* the alien is a button: seven quick taps switch the Starkit extensions between main and testing */
+.stk .stk-alien {
+  flex: none; display: grid; place-items: center; margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 50%; color: inherit; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.stk .stk-alien:focus-visible { outline: 2px solid var(--stk-accent); outline-offset: 2px; }
+.stk .stk-alien.is-poked .stk-mascot { animation: stk-poke .25s ease-out; }
+@keyframes stk-poke { 0% { transform: scale(1); } 40% { transform: scale(.86, 1.1); } 100% { transform: scale(1); } }
+.stk .stk-tag-testing {
+  color: var(--stk-accent-ink, #000);
+  background: var(--stk-accent-2, var(--stk-accent));
+  border-color: transparent;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
 .stk .blip-skin { fill: var(--stk-accent); }
 .stk .blip-dark { fill: var(--stk-accent-ink); }
 .stk .blip-line { stroke: var(--stk-accent); }
