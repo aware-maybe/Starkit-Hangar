@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.7.0';
+const HANGAR_VERSION = '1.7.1';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:
@@ -57,8 +57,8 @@ const CATALOG = [
     },
     {
         url: 'https://github.com/aware-maybe/Sillytavern-Ui-tweaks',
-        name: 'Lorebook Mobile',
-        blurb: 'A phone-friendly lorebook editor',
+        name: 'Mobile UI Tweaks',
+        blurb: 'Phone-friendly lorebook and chat box',
         icon: 'book',
         tone: 3,
     },
