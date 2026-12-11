@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.6.0';
+const HANGAR_VERSION = '1.7.0';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:
@@ -22,8 +22,14 @@ const HANGAR_VERSION = '1.6.0';
  */
 const LOOK_KEY = 'starkit';
 const LOOKS = [
-    { key: 'panelStyle', cls: 'stk-space-age-panels', label: 'Extension panels', hint: 'This hangar and every extension\'s settings' },
-    { key: 'style', cls: null, label: 'Outside the panels', hint: 'Every extension\'s search bars, shortcut bar and popups' },
+    { key: 'panelStyle', cls: 'stk-space-age-panels', arcade: 'stk-arcade-panels', label: 'Extension panels', hint: 'This hangar and every extension\'s settings' },
+    { key: 'style', cls: null, arcade: null, label: 'Outside the panels', hint: 'Every extension\'s search bars, shortcut bar and popups' },
+];
+/** The looks to choose from. Cosmic Arcade is built on Space Age. */
+const THEMES = [
+    { value: 'space-age', name: 'Space Age', note: "Retro '72 sunset stripes" },
+    { value: 'arcade', name: 'Cosmic Arcade', note: 'Neon, pixel type and scanlines' },
+    { value: 'classic', name: 'Classic', note: 'Follows your SillyTavern theme' },
 ];
 
 /** The extensions the hangar ships with. */
@@ -99,6 +105,8 @@ const ICONS = {
     download: '<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -249,13 +257,17 @@ function save() {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Look (Space Age or Classic), shared by the whole Starkit family
+ * Look (Space Age, Cosmic Arcade or Classic), shared by the whole Starkit family
  * ---------------------------------------------------------------------------------------- */
 function getLook(key) {
     const saved = ctx().extensionSettings?.[LOOK_KEY] ?? {};
     // Before there were two switches, "style" set both; the panels follow it until set on their own.
     const value = key === 'panelStyle' ? (saved.panelStyle ?? saved.style) : saved.style;
-    return value === 'classic' ? 'classic' : 'space-age';
+    return normalizeLook(value);
+}
+
+function normalizeLook(value) {
+    return value === 'classic' || value === 'arcade' ? value : 'space-age';
 }
 
 /** True when an extension has its own choice for this switch that differs from the hangar's. */
@@ -269,14 +281,16 @@ function lookDiffers(key) {
 /** Puts the hangar's own look on <body>. Each extension puts its own classes there itself. */
 function applyLook() {
     for (const look of LOOKS) {
-        if (look.cls) document.body.classList.toggle(look.cls, getLook(look.key) === 'space-age');
+        const value = getLook(look.key);
+        if (look.cls) document.body.classList.toggle(look.cls, value !== 'classic');
+        if (look.arcade) document.body.classList.toggle(look.arcade, value === 'arcade');
     }
 }
 
 function setLook(key, value) {
     const all = ctx().extensionSettings;
     if (!all[LOOK_KEY] || typeof all[LOOK_KEY] !== 'object') all[LOOK_KEY] = {};
-    all[LOOK_KEY][key] = value === 'classic' ? 'classic' : 'space-age';
+    all[LOOK_KEY][key] = normalizeLook(value);
     // Every extension follows the hangar again for this switch.
     const ships = all[LOOK_KEY].ships;
     if (ships && typeof ships === 'object') {
@@ -661,6 +675,8 @@ let alienTaps = 0;
 let alienLastTap = 0;
 let switching = false;
 let alienToast = null;
+/** Which Look dropdown is open, if any. */
+let lookOpen = null;
 
 function onAlienTap() {
     if (switching) return;
@@ -824,10 +840,21 @@ function render() {
         <div class="stk-looks">
           ${LOOKS.map(look => {
               const current = getLook(look.key);
-              const btn = (value, ico, text) => `<button type="button" data-act="look" data-key="${look.key}" data-look="${value}" class="${current === value ? 'is-on' : ''}" aria-pressed="${current === value}">${icon(ico)}${text}</button>`;
+              const theme = THEMES.find(t => t.value === current);
+              const open = lookOpen === look.key;
+              const swatch = value => `<span class="stk-sw stk-sw-${value}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+              const options = THEMES.map(t => `
+                <button type="button" role="option" class="stk-dd-opt${t.value === current ? ' is-on' : ''}" data-act="look" data-key="${look.key}" data-look="${t.value}" aria-selected="${t.value === current}">
+                  ${swatch(t.value)}<span class="stk-dd-text"><b>${t.name}</b><small>${t.note}</small></span><span class="stk-dd-check">${icon('check')}</span>
+                </button>`).join('');
               return `<div class="stk-look">
                 <div class="stk-look-text"><b>${look.label}</b><small>${look.hint}${lookDiffers(look.key) ? '. Some extensions are set differently; choosing here resets them' : ''}</small></div>
-                <div class="stk-seg" role="group" aria-label="${look.label}">${btn('space-age', 'rocket', 'Space Age')}${btn('classic', 'palette', 'Classic')}</div>
+                <div class="stk-dd${open ? ' is-open' : ''}">
+                  <button type="button" class="stk-dd-btn" data-act="look-open" data-key="${look.key}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${look.label}: ${theme.name}">
+                    ${swatch(current)}<span class="stk-dd-name">${theme.name}</span><span class="stk-dd-chev">${icon('chevron')}</span>
+                  </button>
+                  <div class="stk-dd-menu" role="listbox" aria-label="${look.label}"${open ? '' : ' hidden'}>${options}</div>
+                </div>
               </div>`;
           }).join('')}
         </div>
@@ -856,7 +883,16 @@ function onClick(event) {
         case 'unlist': return ship && removeLink(ship);
         case 'reload': return location.reload();
         case 'alien': return onAlienTap();
-        case 'look': return setLook(target.dataset.key, target.dataset.look);
+        case 'look-open':
+            lookOpen = lookOpen === target.dataset.key ? null : target.dataset.key;
+            render();
+            root.querySelector('.stk-dd.is-open .stk-dd-opt.is-on')?.focus();
+            return;
+        case 'look':
+            lookOpen = null;
+            setLook(target.dataset.key, target.dataset.look);
+            root.querySelector(`.stk-dd-btn[data-key="${target.dataset.key}"]`)?.focus();
+            return;
     }
 }
 
@@ -910,6 +946,19 @@ function mount() {
     root.addEventListener('click', onClick);
     root.addEventListener('change', onChange);
     root.addEventListener('submit', onSubmit);
+    // A tap outside an open Look dropdown, or Escape, closes it.
+    document.addEventListener('click', event => {
+        if (lookOpen && !event.target.closest?.('.stk-dd')) { lookOpen = null; render(); }
+    });
+    root.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && lookOpen) {
+            const key = lookOpen;
+            lookOpen = null;
+            render();
+            root.querySelector(`.stk-dd-btn[data-key="${key}"]`)?.focus();
+            event.stopPropagation();
+        }
+    });
     // A Look switch changed somewhere (here or in another Starkit extension's settings).
     document.addEventListener('starkit:look', () => render());
     return true;

@@ -1,15 +1,32 @@
 /* =====================================================================
    STARKIT HANGAR
-   Two looks, used by the whole Starkit family:
+   Three looks, used by the whole Starkit family:
      Classic   follows your SillyTavern theme (the look Selective Chat
                Export has always used). These are the plain .stk rules.
      Space Age the retro '72 look. Applies while <body> has the class
                "stk-space-age-panels"; the hangar's "Extension panels"
                switch sets it.
+     Cosmic Arcade  neon on near-black, pixel type, hard shadows. Built
+               on Space Age; adds "stk-arcade-panels" to <body>.
    Everything is scoped under .stk so SillyTavern's own UI is untouched.
    ===================================================================== */
 
 /* ---------- bundled fonts (work offline) ---------- */
+@font-face {
+  font-family: "Starkit Silkscreen";
+  src: url("fonts/silkscreen-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Starkit Space Grotesk";
+  src: url("fonts/space-grotesk-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Starkit Space Grotesk";
+  src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
 @font-face {
   font-family: "Starkit Righteous";
   src: url("fonts/righteous-latin-400-normal.woff2") format("woff2");
@@ -356,6 +373,163 @@ body.stk-space-age-panels .stk .stk-ver { background: rgba(247, 232, 201, .08); 
 body.stk-space-age-panels .stk .stk-state { font-size: .6rem; letter-spacing: .1em; }
 body.stk-space-age-panels .stk .stk-foot { border-top-style: dashed; padding-right: 58px; font-size: .76rem; }
 body.stk-space-age-panels .stk .stk-count b { font-weight: 400; font-size: 1.3rem; color: var(--stk-accent-2); }
+
+/* =====================================================================
+   COSMIC ARCADE (neon, pixel type, hard drop shadows, CRT lines)
+   Built on Space Age: <body> keeps "stk-space-age-panels" and adds
+   "stk-arcade-panels", which swaps the colours and shapes below.
+   ===================================================================== */
+body.stk-arcade-panels .stk {
+  --stk-font-display: "Starkit Silkscreen", "Silkscreen", "Courier New", monospace;
+  --stk-font-body: "Starkit Space Grotesk", "Space Grotesk", system-ui, sans-serif;
+  --stk-font-mono: "Starkit Space Grotesk", "Space Grotesk", system-ui, sans-serif;
+  --stk-display-weight: 400;
+  --stk-bg: #0b0620;
+  --stk-panel-bg:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 72% 34%, #39f5d0 98%, transparent),
+    radial-gradient(2px 2px at 44% 82%, #ff4fd8 98%, transparent),
+    radial-gradient(1.5px 1.5px at 90% 76%, #ffe14d 98%, transparent),
+    radial-gradient(1px 1px at 50% 50%, rgba(255,255,255,.45) 98%, transparent) 0 0 / 37px 41px,
+    radial-gradient(1px 1px at 50% 50%, rgba(57,245,208,.35) 98%, transparent) 11px 19px / 53px 47px,
+    linear-gradient(180deg, #0b0620, #120838);
+  --stk-surface: #150d33;
+  --stk-surface-2: #1f1450;
+  --stk-picked: #12234a;
+  --stk-ink: #ecf0ff;
+  --stk-muted: #8b84c7;
+  --stk-line: #4b33b5;
+  --stk-item-line: #2d2170;
+  --stk-btn-line: #6a4fe0;
+  --stk-divider: #4b33b5;
+  --stk-accent: #39f5d0;
+  --stk-accent-ink: #06121a;
+  --stk-accent-2: #ff4fd8;
+  --stk-accent-3: #ffe14d;
+  --stk-accent-4: #7aa7ff;
+  --stk-accent-soft: rgba(57, 245, 208, .14);
+  --stk-accent-line: rgba(57, 245, 208, .6);
+  --stk-ok: #39f5d0;
+  --stk-radius: 3px;
+  --stk-radius-btn: 3px;
+  --stk-radius-lg: 6px;
+  --stk-bw: 2px;
+  --stk-btn-shadow: 3px 3px 0 #000;
+  --stk-btn-shadow-primary: 3px 3px 0 #ff4fd8;
+  --stk-primary-bg: #39f5d0;
+  --stk-primary-line: #39f5d0;
+  --stk-press: translate(3px, 3px);
+  --stk-panel-shadow: 0 0 0 2px #000, 6px 6px 0 #000, 0 0 40px rgba(57, 245, 208, .14);
+  --stk-track-on: repeating-linear-gradient(90deg, #39f5d0 0 6px, #2bd4b3 6px 12px);
+  --stk-knob: #8b84c7;
+  --stk-knob-on: #0b0620;
+}
+/* square everything, pixel style (the alien keeps its round head: it is drawn, not a box) */
+body.stk-arcade-panels .stk .stk-panel,
+body.stk-arcade-panels .stk .stk-panel *:not(.stk-alien) { border-radius: 3px !important; }
+body.stk-arcade-panels .stk .stk-switch .stk-track::after,
+body.stk-arcade-panels .stk .stk-switch .stk-track::before { border-radius: 1px !important; }
+/* CRT scanlines over the whole panel */
+body.stk-arcade-panels .stk .stk-panel::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, .2) 2px 3px);
+}
+body.stk-arcade-panels .stk .stk-head {
+  background:
+    linear-gradient(#ffe14d 0 0) left calc(100% - 10px) / 100% 2px no-repeat,
+    linear-gradient(#ff4fd8 0 0) left calc(100% - 5px) / 100% 2px no-repeat,
+    linear-gradient(#39f5d0 0 0) left bottom / 100% 2px no-repeat;
+}
+body.stk-arcade-panels .stk .stk-title { text-transform: uppercase; letter-spacing: .03em; text-shadow: 2px 2px 0 var(--stk-accent-2); }
+body.stk-arcade-panels .stk .stk-title::after { content: "_"; color: var(--stk-accent); text-shadow: none; margin-left: 2px; animation: stk-blink 1s steps(1) infinite; }
+body.stk-arcade-panels .stk .stk-label,
+body.stk-arcade-panels .stk .stk-count b,
+body.stk-arcade-panels .stk .stk-btn-primary { font-family: var(--stk-font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; }
+body.stk-arcade-panels .stk .stk-count b { color: var(--stk-accent); text-shadow: 0 0 10px rgba(57, 245, 208, .6); }
+body.stk-arcade-panels .stk .stk-btn:active:not(:disabled) { transform: var(--stk-press); box-shadow: none; }
+body.stk-arcade-panels .stk .stk-btn-primary:hover:not(:disabled) { border-color: #fff; }
+body.stk-arcade-panels .stk .stk-badge { box-shadow: 0 0 0 2px #000, 3px 3px 0 2px #000; }
+body.stk-arcade-panels .stk .stk-item.has-update { box-shadow: inset 4px 0 0 var(--stk-accent); }
+body.stk-arcade-panels .stk .stk-ver { background: rgba(236, 240, 255, .08); }
+body.stk-arcade-panels .stk .stk-tag-testing { color: #0b0620; background: #ffe14d; box-shadow: 2px 2px 0 #000; }
+body.stk-arcade-panels .stk .stk-mascot { filter: drop-shadow(2px 2px 0 #000); }
+@keyframes stk-blink { 50% { opacity: 0; } }
+
+/* =====================================================================
+   LOOK DROPDOWN
+   ===================================================================== */
+.stk .stk-dd { position: relative; flex: 0 0 auto; min-width: 180px; }
+.stk .stk-dd.is-open { flex: 1 1 100%; }
+.stk .stk-dd-btn,
+.stk .stk-dd-opt {
+  appearance: none; display: flex; align-items: center; gap: 9px; width: 100%; margin: 0;
+  font: 600 .82rem/1.2 var(--stk-font-body); text-align: left; color: var(--stk-ink); cursor: pointer;
+}
+.stk .stk-dd-btn {
+  min-height: 38px; padding: 6px 11px;
+  background: var(--stk-surface-2);
+  border: var(--stk-bw) solid var(--stk-btn-line); border-radius: var(--stk-radius-btn);
+  box-shadow: var(--stk-btn-shadow);
+}
+.stk .stk-dd-btn:hover, .stk .stk-dd.is-open .stk-dd-btn { border-color: var(--stk-accent-line, var(--stk-accent)); }
+.stk .stk-dd-btn:focus-visible, .stk .stk-dd-opt:focus-visible { outline: 2px solid var(--stk-accent); outline-offset: 2px; }
+.stk .stk-dd-name { flex: 1 1 auto; white-space: nowrap; }
+.stk .stk-dd-chev { width: 14px; height: 14px; flex: none; opacity: .75; transition: transform .15s; }
+.stk .stk-dd.is-open .stk-dd-chev { transform: rotate(180deg); }
+.stk .stk-dd-menu {
+  /* opens in place, pushing what is below down, so the panel never clips it */
+  margin-top: 5px;
+  display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 5px;
+  background: var(--stk-bg); color: var(--stk-ink);
+  border: var(--stk-bw) solid var(--stk-line); border-radius: var(--stk-radius);
+  box-shadow: var(--stk-panel-shadow);
+}
+.stk .stk-dd-menu[hidden] { display: none; }
+.stk .stk-dd-opt { padding: 7px 9px; background: transparent; border: var(--stk-bw) solid transparent; border-radius: var(--stk-radius); box-shadow: none; }
+.stk .stk-dd-opt:hover { background: var(--stk-surface-2); }
+.stk .stk-dd-opt.is-on { background: var(--stk-accent-soft, var(--stk-surface-2)); border-color: var(--stk-accent-line, var(--stk-accent)); }
+.stk .stk-dd-text { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.stk .stk-dd-text small { font-size: .72rem; font-weight: 400; color: var(--stk-muted); }
+.stk .stk-dd-check { width: 15px; height: 15px; flex: none; color: var(--stk-accent); visibility: hidden; }
+.stk .stk-dd-opt.is-on .stk-dd-check { visibility: visible; }
+.stk .stk-sw { display: inline-flex; flex: none; gap: 2px; }
+.stk .stk-sw i { width: 8px; height: 17px; border-radius: 2px; }
+.stk .stk-sw-space-age i:nth-child(1) { background: #e2412b; }
+.stk .stk-sw-space-age i:nth-child(2) { background: #ff7a1a; }
+.stk .stk-sw-space-age i:nth-child(3) { background: #f2b636; }
+.stk .stk-sw-arcade i:nth-child(1) { background: #39f5d0; }
+.stk .stk-sw-arcade i:nth-child(2) { background: #ff4fd8; }
+.stk .stk-sw-arcade i:nth-child(3) { background: #ffe14d; }
+.stk .stk-sw-classic i:nth-child(1) { background: var(--SmartThemeQuoteColor, #e18a24); }
+.stk .stk-sw-classic i:nth-child(2) { background: var(--SmartThemeEmColor, #919191); }
+.stk .stk-sw-classic i:nth-child(3) { background: var(--SmartThemeBodyColor, #dcdcd2); }
+body.stk-space-age-panels .stk .stk-dd-btn { border-bottom: 3px solid var(--stk-accent); font-weight: 700; }
+body.stk-space-age-panels .stk .stk-dd-menu {
+  padding-top: 18px;
+  background:
+    linear-gradient(#f2b636 0 0) left 0 / 100% 3px no-repeat,
+    linear-gradient(#ff7a1a 0 0) left 5px / 100% 3px no-repeat,
+    linear-gradient(#e2412b 0 0) left 10px / 100% 3px no-repeat,
+    var(--stk-bg);
+}
+body.stk-space-age-panels .stk .stk-dd-text b { font-weight: 700; }
+body.stk-space-age-panels .stk .stk-sw i { border-radius: 999px; }
+body.stk-arcade-panels .stk .stk-dd-btn { border-bottom-width: var(--stk-bw); }
+body.stk-arcade-panels .stk .stk-dd-name,
+body.stk-arcade-panels .stk .stk-dd-text b { font-family: var(--stk-font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .03em; }
+body.stk-arcade-panels .stk .stk-dd-menu {
+  padding-top: 16px;
+  background:
+    linear-gradient(#ffe14d 0 0) left 0 / 100% 2px no-repeat,
+    linear-gradient(#ff4fd8 0 0) left 5px / 100% 2px no-repeat,
+    linear-gradient(#39f5d0 0 0) left 10px / 100% 2px no-repeat,
+    var(--stk-bg);
+}
+body.stk-arcade-panels .stk .stk-dd-opt.is-on { box-shadow: inset 4px 0 0 var(--stk-accent); }
+body.stk-arcade-panels .stk .stk-sw i { border-radius: 0 !important; box-shadow: 0 0 6px rgba(255, 255, 255, .25); }
+@media (max-width: 480px) {
+  .stk .stk-dd { flex: 1 1 100%; }
+}
 
 /* motion */
 @keyframes stk-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
