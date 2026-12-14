@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.7.2';
+const HANGAR_VERSION = '1.8.0';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:
@@ -76,6 +76,13 @@ const CATALOG = [
         icon: 'quote',
         tone: 4,
     },
+    {
+        url: 'https://github.com/aware-maybe/StarKit--Memory-Clusters',
+        name: 'Starkit Memory Clusters',
+        blurb: 'Lorebook memories for each character',
+        icon: 'cluster',
+        tone: 1,
+    },
 ];
 
 const DEFAULT_SETTINGS = Object.freeze({
@@ -121,6 +128,7 @@ const ICONS = {
     versions: '<rect x="7" y="7" width="13" height="13" rx="2.5"/><path d="M4 16.5V6.5A2.5 2.5 0 0 1 6.5 4h10"/><path d="m11 12.5 2 2 3.5-3.5"/>',
     book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/>',
     quote: '<path d="M10 6.5C6.5 7.5 4.5 10 4.5 13.5V17.5h5v-5h-3"/><path d="M19.5 6.5c-3.5 1-5.5 3.5-5.5 7v4h5v-5h-3"/>',
+    cluster: '<circle cx="6" cy="7" r="2.2"/><circle cx="17.5" cy="5.5" r="2.2"/><circle cx="12" cy="13" r="2.2"/><circle cx="7" cy="19" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="m7.6 8.6 2.8 2.8M16.2 7.2l-2.9 3.9M10.7 14.7l-2.4 2.6M14.1 13.9l2.6 2.2"/>',
     power: '<path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/>',
     github: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
 };
