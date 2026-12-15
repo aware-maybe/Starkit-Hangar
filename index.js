@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.8.1';
+const HANGAR_VERSION = '1.8.2';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:

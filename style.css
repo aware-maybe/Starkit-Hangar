@@ -67,6 +67,7 @@
 
   --stk-accent: var(--SmartThemeQuoteColor, #e18a24);
   --stk-accent-ink: var(--SmartThemeBlurTintColor, #171717);
+  --stk-on-accent: var(--SmartThemeBodyColor, #dcdcd2);
   --stk-accent-2: var(--SmartThemeUnderlineColor, #188f8f);
   --stk-accent-3: var(--SmartThemeEmColor, #919191);
   --stk-accent-4: var(--SmartThemeQuoteColor, #e18a24);
@@ -118,6 +119,7 @@ body.stk-space-age-panels .stk {
   --stk-btn-line: #6b4c37;
   --stk-accent: #ff7a1a;
   --stk-accent-ink: #1f1510;
+  --stk-on-accent: #fffaf0;
   --stk-accent-2: #f2b636;
   --stk-accent-3: #e2412b;
   --stk-accent-4: #2a9d8f;
@@ -176,12 +178,13 @@ body.stk-space-age-panels .stk {
 .stk .stk-alien.is-poked .stk-mascot { animation: stk-poke .25s ease-out; }
 @keyframes stk-poke { 0% { transform: scale(1); } 40% { transform: scale(.86, 1.1); } 100% { transform: scale(1); } }
 .stk .stk-tag-testing {
-  color: var(--stk-accent-ink, #000);
+  color: var(--stk-on-accent);
   background: var(--stk-accent-2, var(--stk-accent));
   border-color: transparent;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .06em;
+    text-shadow: var(--sa-on-accent-shadow, 0 1px 2px rgba(0, 0, 0, .55)) !important;
 }
 .stk .blip-skin { fill: var(--stk-accent); }
 .stk .blip-dark { fill: var(--stk-accent-ink); }
@@ -220,8 +223,9 @@ body.stk-space-age-panels .stk {
 .stk .stk-btn:hover:not(:disabled) { border-color: var(--stk-accent-line); }
 .stk .stk-btn:active:not(:disabled) { transform: var(--stk-press); box-shadow: none; }
 .stk .stk-btn-primary {
-  background: var(--stk-primary-bg); color: var(--stk-accent-ink);
+  background: var(--stk-primary-bg); color: var(--stk-on-accent);
   box-shadow: var(--stk-btn-shadow-primary); border-color: var(--stk-primary-line);
+    text-shadow: var(--sa-on-accent-shadow, 0 1px 2px rgba(0, 0, 0, .55)) !important;
 }
 .stk .stk-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .stk .stk-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
@@ -251,7 +255,7 @@ body.stk-space-age-panels .stk {
 .stk .stk-item-actions { display: flex; align-items: center; gap: 7px; margin-left: auto; }
 
 .stk .stk-ver { font-family: var(--stk-font-mono); font-size: .68rem; color: var(--stk-muted); padding: 1px 7px; border-radius: 999px; background: var(--stk-surface-2); }
-.stk .stk-ver.is-new { color: var(--stk-accent-ink); background: var(--stk-accent-2); }
+.stk .stk-ver.is-new { color: var(--stk-on-accent); background: var(--stk-accent-2); text-shadow: var(--sa-on-accent-shadow, 0 1px 2px rgba(0, 0, 0, .55)) !important; }
 .stk .stk-state {
   font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
   padding: 2px 8px; border-radius: 999px; border: var(--stk-bw) solid currentColor;
@@ -294,7 +298,7 @@ body.stk-space-age-panels .stk {
 }
 .stk .stk-seg button svg { width: 15px; height: 15px; }
 .stk .stk-seg button:hover { color: var(--stk-ink); }
-.stk .stk-seg button.is-on { background: var(--stk-primary-bg); color: var(--stk-accent-ink); box-shadow: var(--stk-btn-shadow-primary); }
+.stk .stk-seg button.is-on { background: var(--stk-primary-bg); color: var(--stk-on-accent); box-shadow: var(--stk-btn-shadow-primary); text-shadow: var(--sa-on-accent-shadow, 0 1px 2px rgba(0, 0, 0, .55)) !important; }
 .stk .stk-looks { display: flex; flex-direction: column; gap: 10px; }
 .stk .stk-look { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .stk .stk-look-text { display: flex; flex-direction: column; flex: 1 1 150px; min-width: 0; }
@@ -354,11 +358,12 @@ body.stk-space-age-panels .stk .blip-light { animation: stk-twinkle 1.6s ease-in
 body.stk-space-age-panels .stk .blip-light.b2 { animation-delay: .8s; }
 body.stk-space-age-panels .stk .stk-badge {
   margin: 4px;
-  color: var(--stk-accent-ink);
+  color: var(--stk-on-accent);
   background: var(--tone);
   border: 0;
   border-radius: 50%;
   box-shadow: 0 0 0 3px #1f1510, 0 0 0 5px var(--stk-accent-2);
+    text-shadow: var(--sa-on-accent-shadow, 0 1px 2px rgba(0, 0, 0, .55)) !important;
 }
 body.stk-space-age-panels .stk .stk-banner .stk-badge { margin: 3px; }
 body.stk-space-age-panels .stk .stk-btn { font-weight: 700; font-size: .78rem; }
@@ -385,6 +390,7 @@ body.stk-arcade-panels .stk {
   --stk-font-mono: "Starkit Space Grotesk", "Space Grotesk", system-ui, sans-serif;
   --stk-display-weight: 400;
   --stk-bg: #0b0620;
+  --sa-on-accent-shadow: 1px 1px 0 #0b0620, -1px -1px 0 #0b0620, 1px -1px 0 #0b0620, -1px 1px 0 #0b0620;
   --stk-panel-bg:
     radial-gradient(1.5px 1.5px at 12% 18%, #fff 98%, transparent),
     radial-gradient(1.5px 1.5px at 72% 34%, #39f5d0 98%, transparent),
@@ -404,6 +410,7 @@ body.stk-arcade-panels .stk {
   --stk-divider: #4b33b5;
   --stk-accent: #39f5d0;
   --stk-accent-ink: #06121a;
+  --stk-on-accent: #ffffff;
   --stk-accent-2: #ff4fd8;
   --stk-accent-3: #ffe14d;
   --stk-accent-4: #7aa7ff;
@@ -451,7 +458,7 @@ body.stk-arcade-panels .stk .stk-btn-primary:hover:not(:disabled) { border-color
 body.stk-arcade-panels .stk .stk-badge { box-shadow: 0 0 0 2px #000, 3px 3px 0 2px #000; }
 body.stk-arcade-panels .stk .stk-item.has-update { box-shadow: inset 4px 0 0 var(--stk-accent); }
 body.stk-arcade-panels .stk .stk-ver { background: rgba(236, 240, 255, .08); }
-body.stk-arcade-panels .stk .stk-tag-testing { color: #0b0620; background: #ffe14d; box-shadow: 2px 2px 0 #000; }
+body.stk-arcade-panels .stk .stk-tag-testing { color: #ffffff; background: #ffe14d; box-shadow: 2px 2px 0 #000; text-shadow: var(--sa-on-accent-shadow, 0 1px 2px rgba(0, 0, 0, .55)) !important; }
 body.stk-arcade-panels .stk .stk-mascot { filter: drop-shadow(2px 2px 0 #000); }
 @keyframes stk-blink { 50% { opacity: 0; } }
 
