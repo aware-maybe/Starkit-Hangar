@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.8.2';
+const HANGAR_VERSION = '1.8.3';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:
@@ -378,9 +378,16 @@ function isEnabled(ship) {
     return !disabledList().includes(`third-party/${ship.folder}`);
 }
 
+/** A fleet extension checked out on some other branch (such as an old default branch) never
+ * gets main's or testing's updates by pulling, so updating it moves it back onto the channel. */
+function offTrack(ship) {
+    return !ship.custom && ship.where !== 'none' && Boolean(ship.branch)
+        && ship.branch !== CHANNELS.main && ship.branch !== CHANNELS.testing;
+}
+
 function hasUpdate(ship) {
     if (ship.where === 'none') return false;
-    if (ship.upToDate === false) return true;
+    if (ship.upToDate === false || offTrack(ship)) return true;
     return compareVersions(ship.remoteVersion, ship.localVersion) > 0;
 }
 
@@ -425,6 +432,8 @@ async function readRemoteManifest(ship) {
         // On testing, a fleet extension's latest version is on its testing branch, if it has one.
         let manifest = null;
         if (channel() === CHANNELS.testing && !ship.custom) manifest = await raw(CHANNELS.testing).catch(() => null);
+        // Otherwise main, which is where a fleet extension's releases go whatever its default branch.
+        if (!ship.custom) manifest ??= await raw(CHANNELS.main).catch(() => null);
         manifest ??= await raw('HEAD');
         ship.remoteVersion = manifest?.version ?? null;
         if (ship.custom && manifest?.display_name && ship.where === 'none') ship.name = manifest.display_name;
@@ -438,6 +447,7 @@ async function readGitStatus(ship) {
     try {
         const info = await api('version', { extensionName: ship.folder, global: ship.where === 'global' });
         ship.upToDate = typeof info?.isUpToDate === 'boolean' ? info.isUpToDate : null;
+        ship.branch = info?.currentBranchName || null;
         // A folder that is not a git checkout reports no remote: it cannot be updated through git.
         if (info && !info.remoteUrl && !info.currentCommitHash) ship.upToDate = null;
     } catch (error) {
@@ -499,9 +509,10 @@ async function installShip(ship) {
     await withBusy(ship, 'Launching', async () => {
         try {
             let result;
-            // On testing, fleet extensions are installed from their testing branch when they have one.
-            if (channel() === CHANNELS.testing && !ship.custom) {
-                result = await api('install', { url: ship.url, global: false, branch: CHANNELS.testing }).catch(error => {
+            // Fleet extensions are installed from the channel's branch (main, or testing when on
+            // testing) when they have one, not from whatever their repository's default branch is.
+            if (!ship.custom) {
+                result = await api('install', { url: ship.url, global: false, branch: channel() }).catch(error => {
                     if (error.status === 409) throw error;
                     return null;
                 });
@@ -531,6 +542,21 @@ async function updateShip(ship, { quiet = false } = {}) {
     let changed = false;
     await withBusy(ship, 'Updating', async () => {
         try {
+            if (offTrack(ship)) {
+                // Move it onto the channel's branch (or main, if it has no testing branch).
+                const item = { folder: ship.folder, global: ship.where === 'global' };
+                let target = channel();
+                let outcome = await switchOne(item, target);
+                if (outcome === 'missing' && target !== CHANNELS.main) outcome = await switchOne(item, target = CHANNELS.main);
+                if (outcome === 'missing') throw new Error(`It is on the "${ship.branch}" branch, and its repository has no ${target} branch to move it to.`);
+                ship.branch = target;
+                ship.upToDate = true;
+                changed = true;
+                needsReload = true;
+                await readLocalManifest(ship);
+                if (!quiet) toast('success', `${ship.name} moved to the ${target} branch${ship.localVersion ? ` (v${ship.localVersion})` : ''}. Reload to apply it.`, 'Updated');
+                return;
+            }
             const result = await api('update', { extensionName: ship.folder, global: ship.where === 'global' });
             if (result?.isUpToDate) {
                 if (!quiet) toast('info', `${ship.name} was already up to date.`, 'Starkit Hangar');

@@ -18,7 +18,7 @@ Alternatively, copy this folder into `data/<your-user>/extensions/` inside your 
 
 The hangar uses the same server endpoints as SillyTavern's own Install and Update buttons, so extensions it installs are ordinary SillyTavern extensions. They show up in the normal extension manager as well, and you can still update or remove them from there.
 
-When SillyTavern loads (you can turn this off with "Check on load"), the hangar finds which of its extensions are installed, reads each one's version, reads the newest version number from GitHub, and asks git whether a newer commit exists. An extension with an update waiting gets an orange edge and an Update button, and "Update all" pulls every waiting update in one go.
+When SillyTavern loads (you can turn this off with "Check on load"), the hangar finds which of its extensions are installed, reads each one's version, reads the newest version number from GitHub, and asks git whether a newer commit exists. An extension with an update waiting gets an orange edge and an Update button, and "Update all" pulls every waiting update in one go. Starkit extensions are installed from their `main` branch, and their versions are read from it. If one is checked out on some other branch, for example because it was installed while its repository's default branch was an older one, pulling would never reach main's updates, so it shows an update and Update moves it onto main (or onto testing, while you are on testing).
 
 Installing, updating, uninstalling and switching an extension on or off all need a page reload to take effect, so the hangar shows a "Reload now" banner once anything has changed.
 
