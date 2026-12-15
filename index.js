@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.8.3';
+const HANGAR_VERSION = '1.8.4';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:
@@ -448,11 +448,14 @@ async function readGitStatus(ship) {
         const info = await api('version', { extensionName: ship.folder, global: ship.where === 'global' });
         ship.upToDate = typeof info?.isUpToDate === 'boolean' ? info.isUpToDate : null;
         ship.branch = info?.currentBranchName || null;
+        ship.gitTrouble = false;
         // A folder that is not a git checkout reports no remote: it cannot be updated through git.
         if (info && !info.remoteUrl && !info.currentCommitHash) ship.upToDate = null;
     } catch (error) {
         console.warn(`[${MODULE}] version check failed for ${ship.folder}`, error);
         ship.upToDate = null;
+        // Usually the branch it was cloned from was deleted, so git cannot fetch it any more.
+        ship.gitTrouble = true;
     }
 }
 
@@ -540,21 +543,14 @@ async function installShip(ship) {
 async function updateShip(ship, { quiet = false } = {}) {
     if (ship.where === 'none') return false;
     let changed = false;
+    let triedMove = false;
     await withBusy(ship, 'Updating', async () => {
         try {
-            if (offTrack(ship)) {
-                // Move it onto the channel's branch (or main, if it has no testing branch).
-                const item = { folder: ship.folder, global: ship.where === 'global' };
-                let target = channel();
-                let outcome = await switchOne(item, target);
-                if (outcome === 'missing' && target !== CHANNELS.main) outcome = await switchOne(item, target = CHANNELS.main);
-                if (outcome === 'missing') throw new Error(`It is on the "${ship.branch}" branch, and its repository has no ${target} branch to move it to.`);
-                ship.branch = target;
-                ship.upToDate = true;
+            // Stuck on another branch, or one git can no longer fetch: move it onto main or testing.
+            if (!ship.custom && (offTrack(ship) || ship.gitTrouble)) {
+                triedMove = true;
+                await moveToChannel(ship, quiet);
                 changed = true;
-                needsReload = true;
-                await readLocalManifest(ship);
-                if (!quiet) toast('success', `${ship.name} moved to the ${target} branch${ship.localVersion ? ` (v${ship.localVersion})` : ''}. Reload to apply it.`, 'Updated');
                 return;
             }
             const result = await api('update', { extensionName: ship.folder, global: ship.where === 'global' });
@@ -568,6 +564,16 @@ async function updateShip(ship, { quiet = false } = {}) {
             ship.upToDate = true;
             await readLocalManifest(ship);
         } catch (error) {
+            // A plain pull can fail because its branch is gone from GitHub: try moving it instead.
+            if (!ship.custom && error.status !== 403 && !triedMove) {
+                try {
+                    await moveToChannel(ship, quiet);
+                    changed = true;
+                    return;
+                } catch (moveError) {
+                    error = moveError;
+                }
+            }
             const reason = error.status === 403
                 ? 'It is installed for all users, and only an admin account can update it.'
                 : error.message;
@@ -575,6 +581,49 @@ async function updateShip(ship, { quiet = false } = {}) {
         }
     });
     return changed;
+}
+
+/** Checks a fleet extension out on the channel's branch (or main, if it has no testing branch). */
+async function moveToChannel(ship, quiet) {
+    const item = { folder: ship.folder, global: ship.where === 'global' };
+    let target = channel();
+    let outcome;
+    try {
+        outcome = await switchOne(item, target);
+        if (outcome === 'missing' && target !== CHANNELS.main) outcome = await switchOne(item, target = CHANNELS.main);
+    } catch (error) {
+        if (error.status === 403) throw error;
+        // A copy cloned from a branch that was later deleted cannot fetch at all, so git cannot
+        // switch it. Reinstall it from the branch instead: settings live outside its folder.
+        console.warn(`[${MODULE}] could not switch ${ship.folder}, reinstalling it`, error);
+        target = await reinstallShip(ship, target);
+        outcome = 'switched';
+    }
+    if (outcome === 'missing') {
+        const error = new Error(`Its repository has no ${target} branch to move it to.`);
+        error.moved = true;
+        throw error;
+    }
+    ship.branch = target;
+    ship.gitTrouble = false;
+    ship.upToDate = true;
+    needsReload = true;
+    await readLocalManifest(ship);
+    if (!quiet) toast('success', `${ship.name} moved to the ${target} branch${ship.localVersion ? ` (v${ship.localVersion})` : ''}. Reload to apply it.`, 'Updated');
+}
+
+/** Deletes a fleet extension's folder and installs it again from the given branch (or main). */
+async function reinstallShip(ship, target) {
+    const global = ship.where === 'global';
+    await api('delete', { extensionName: ship.folder, global });
+    let result = await api('install', { url: ship.url, global, branch: target }).catch(() => null);
+    if (!result && target !== CHANNELS.main) result = await api('install', { url: ship.url, global, branch: target = CHANNELS.main }).catch(() => null);
+    if (!result) {
+        result = await api('install', { url: ship.url, global });
+        target = CHANNELS.main;
+    }
+    if (result?.folderName) ship.folder = result.folderName;
+    return target;
 }
 
 async function updateAll() {
