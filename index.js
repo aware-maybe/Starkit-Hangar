@@ -10,7 +10,7 @@
  */
 
 const MODULE = 'starkit_hangar';
-const HANGAR_VERSION = '1.5.0';
+const HANGAR_VERSION = '1.8.4';
 
 /**
  * The look of every Starkit extension, saved in extensionSettings.starkit:
@@ -22,8 +22,14 @@ const HANGAR_VERSION = '1.5.0';
  */
 const LOOK_KEY = 'starkit';
 const LOOKS = [
-    { key: 'panelStyle', cls: 'stk-space-age-panels', label: 'Extension panels', hint: 'This hangar and every extension\'s settings' },
-    { key: 'style', cls: null, label: 'Outside the panels', hint: 'Every extension\'s search bars, shortcut bar and popups' },
+    { key: 'panelStyle', cls: 'stk-space-age-panels', arcade: 'stk-arcade-panels', label: 'Extension panels', hint: 'This hangar and every extension\'s settings' },
+    { key: 'style', cls: null, arcade: null, label: 'Outside the panels', hint: 'Every extension\'s search bars, shortcut bar and popups' },
+];
+/** The looks to choose from. Cosmic Arcade is built on Space Age. */
+const THEMES = [
+    { value: 'space-age', name: 'Space Age', note: "Retro '72 sunset stripes" },
+    { value: 'arcade', name: 'Cosmic Arcade', note: 'Neon, pixel type and scanlines' },
+    { value: 'classic', name: 'Classic', note: 'Follows your SillyTavern theme' },
 ];
 
 /** The extensions the hangar ships with. */
@@ -53,15 +59,47 @@ const CATALOG = [
         url: 'https://github.com/aware-maybe/Sillytavern-Ui-tweaks',
         name: 'Mobile UI Tweaks',
         blurb: 'Phone-friendly lorebook and chat box',
-        icon: 'phone',
+        icon: 'book',
         tone: 3,
+    },
+    {
+        url: 'https://github.com/aware-maybe/Starkit-reroll-Manager',
+        name: 'Starkit Reroll Manager',
+        blurb: 'Keep every reroll, swipe and edit',
+        icon: 'versions',
+        tone: 2,
+    },
+    {
+        url: 'https://github.com/aware-maybe/StarKit--Memory-Clusters',
+        name: 'Starkit Memory Clusters',
+        blurb: 'Lorebook memories for each character',
+        icon: 'cluster',
+        tone: 1,
     },
 ];
 
 const DEFAULT_SETTINGS = Object.freeze({
     customLinks: [],
     checkOnLoad: true,
+    // Which branch of the Starkit extensions is installed: 'main' or 'testing'.
+    // Tapping the alien seven times switches between them.
+    channel: 'main',
 });
+
+/** Branches the alien switches between. */
+const CHANNELS = { main: 'main', testing: 'testing' };
+const ALIEN_TAPS = 7;
+/** Taps further apart than this start the count again. */
+const ALIEN_TAP_GAP_MS = 1500;
+/** This extension's own folder, read from where SillyTavern loaded it. */
+const HANGAR_FOLDER = (() => {
+    try {
+        const match = decodeURIComponent(new URL(import.meta.url).pathname).match(/\/third-party\/([^/]+)\//);
+        return match ? match[1] : 'Starkit-Hangar';
+    } catch {
+        return 'Starkit-Hangar';
+    }
+})();
 
 /* ------------------------------------------------------------------------------------------
  * Icons (from the Starkit sprite)
@@ -74,11 +112,15 @@ const ICONS = {
     download: '<path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 20h15"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15.5" cy="8" r="1.2"/>',
-    phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+    versions: '<rect x="7" y="7" width="13" height="13" rx="2.5"/><path d="M4 16.5V6.5A2.5 2.5 0 0 1 6.5 4h10"/><path d="m11 12.5 2 2 3.5-3.5"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 7.5h7M9 11h5"/>',
+    cluster: '<circle cx="6" cy="7" r="2.2"/><circle cx="17.5" cy="5.5" r="2.2"/><circle cx="12" cy="13" r="2.2"/><circle cx="7" cy="19" r="2.2"/><circle cx="18.5" cy="17.5" r="2.2"/><path d="m7.6 8.6 2.8 2.8M16.2 7.2l-2.9 3.9M10.7 14.7l-2.4 2.6M14.1 13.9l2.6 2.2"/>',
     power: '<path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/>',
     github: '<path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
 };
@@ -223,13 +265,17 @@ function save() {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Look (Space Age or Classic), shared by the whole Starkit family
+ * Look (Space Age, Cosmic Arcade or Classic), shared by the whole Starkit family
  * ---------------------------------------------------------------------------------------- */
 function getLook(key) {
     const saved = ctx().extensionSettings?.[LOOK_KEY] ?? {};
     // Before there were two switches, "style" set both; the panels follow it until set on their own.
     const value = key === 'panelStyle' ? (saved.panelStyle ?? saved.style) : saved.style;
-    return value === 'classic' ? 'classic' : 'space-age';
+    return normalizeLook(value);
+}
+
+function normalizeLook(value) {
+    return value === 'classic' || value === 'arcade' ? value : 'space-age';
 }
 
 /** True when an extension has its own choice for this switch that differs from the hangar's. */
@@ -243,14 +289,16 @@ function lookDiffers(key) {
 /** Puts the hangar's own look on <body>. Each extension puts its own classes there itself. */
 function applyLook() {
     for (const look of LOOKS) {
-        if (look.cls) document.body.classList.toggle(look.cls, getLook(look.key) === 'space-age');
+        const value = getLook(look.key);
+        if (look.cls) document.body.classList.toggle(look.cls, value !== 'classic');
+        if (look.arcade) document.body.classList.toggle(look.arcade, value === 'arcade');
     }
 }
 
 function setLook(key, value) {
     const all = ctx().extensionSettings;
     if (!all[LOOK_KEY] || typeof all[LOOK_KEY] !== 'object') all[LOOK_KEY] = {};
-    all[LOOK_KEY][key] = value === 'classic' ? 'classic' : 'space-age';
+    all[LOOK_KEY][key] = normalizeLook(value);
     // Every extension follows the hangar again for this switch.
     const ships = all[LOOK_KEY].ships;
     if (ships && typeof ships === 'object') {
@@ -330,9 +378,16 @@ function isEnabled(ship) {
     return !disabledList().includes(`third-party/${ship.folder}`);
 }
 
+/** A fleet extension checked out on some other branch (such as an old default branch) never
+ * gets main's or testing's updates by pulling, so updating it moves it back onto the channel. */
+function offTrack(ship) {
+    return !ship.custom && ship.where !== 'none' && Boolean(ship.branch)
+        && ship.branch !== CHANNELS.main && ship.branch !== CHANNELS.testing;
+}
+
 function hasUpdate(ship) {
     if (ship.where === 'none') return false;
-    if (ship.upToDate === false) return true;
+    if (ship.upToDate === false || offTrack(ship)) return true;
     return compareVersions(ship.remoteVersion, ship.localVersion) > 0;
 }
 
@@ -366,10 +421,20 @@ async function readLocalManifest(ship) {
     }
 }
 
+function channel() {
+    return settings().channel === CHANNELS.testing ? CHANNELS.testing : CHANNELS.main;
+}
+
 async function readRemoteManifest(ship) {
     const { owner, repo } = ownerRepoFromUrl(ship.url);
+    const raw = branch => fetchJson(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/manifest.json`);
     try {
-        const manifest = await fetchJson(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/manifest.json`);
+        // On testing, a fleet extension's latest version is on its testing branch, if it has one.
+        let manifest = null;
+        if (channel() === CHANNELS.testing && !ship.custom) manifest = await raw(CHANNELS.testing).catch(() => null);
+        // Otherwise main, which is where a fleet extension's releases go whatever its default branch.
+        if (!ship.custom) manifest ??= await raw(CHANNELS.main).catch(() => null);
+        manifest ??= await raw('HEAD');
         ship.remoteVersion = manifest?.version ?? null;
         if (ship.custom && manifest?.display_name && ship.where === 'none') ship.name = manifest.display_name;
     } catch {
@@ -382,11 +447,15 @@ async function readGitStatus(ship) {
     try {
         const info = await api('version', { extensionName: ship.folder, global: ship.where === 'global' });
         ship.upToDate = typeof info?.isUpToDate === 'boolean' ? info.isUpToDate : null;
+        ship.branch = info?.currentBranchName || null;
+        ship.gitTrouble = false;
         // A folder that is not a git checkout reports no remote: it cannot be updated through git.
         if (info && !info.remoteUrl && !info.currentCommitHash) ship.upToDate = null;
     } catch (error) {
         console.warn(`[${MODULE}] version check failed for ${ship.folder}`, error);
         ship.upToDate = null;
+        // Usually the branch it was cloned from was deleted, so git cannot fetch it any more.
+        ship.gitTrouble = true;
     }
 }
 
@@ -442,7 +511,16 @@ async function installShip(ship) {
     }
     await withBusy(ship, 'Launching', async () => {
         try {
-            const result = await api('install', { url: ship.url, global: false });
+            let result;
+            // Fleet extensions are installed from the channel's branch (main, or testing when on
+            // testing) when they have one, not from whatever their repository's default branch is.
+            if (!ship.custom) {
+                result = await api('install', { url: ship.url, global: false, branch: channel() }).catch(error => {
+                    if (error.status === 409) throw error;
+                    return null;
+                });
+            }
+            result ??= await api('install', { url: ship.url, global: false });
             ship.where = 'local';
             if (result?.folderName) ship.folder = result.folderName;
             ship.localVersion = result?.version ?? ship.remoteVersion;
@@ -465,8 +543,16 @@ async function installShip(ship) {
 async function updateShip(ship, { quiet = false } = {}) {
     if (ship.where === 'none') return false;
     let changed = false;
+    let triedMove = false;
     await withBusy(ship, 'Updating', async () => {
         try {
+            // Stuck on another branch, or one git can no longer fetch: move it onto main or testing.
+            if (!ship.custom && (offTrack(ship) || ship.gitTrouble)) {
+                triedMove = true;
+                await moveToChannel(ship, quiet);
+                changed = true;
+                return;
+            }
             const result = await api('update', { extensionName: ship.folder, global: ship.where === 'global' });
             if (result?.isUpToDate) {
                 if (!quiet) toast('info', `${ship.name} was already up to date.`, 'Starkit Hangar');
@@ -478,6 +564,16 @@ async function updateShip(ship, { quiet = false } = {}) {
             ship.upToDate = true;
             await readLocalManifest(ship);
         } catch (error) {
+            // A plain pull can fail because its branch is gone from GitHub: try moving it instead.
+            if (!ship.custom && error.status !== 403 && !triedMove) {
+                try {
+                    await moveToChannel(ship, quiet);
+                    changed = true;
+                    return;
+                } catch (moveError) {
+                    error = moveError;
+                }
+            }
             const reason = error.status === 403
                 ? 'It is installed for all users, and only an admin account can update it.'
                 : error.message;
@@ -485,6 +581,49 @@ async function updateShip(ship, { quiet = false } = {}) {
         }
     });
     return changed;
+}
+
+/** Checks a fleet extension out on the channel's branch (or main, if it has no testing branch). */
+async function moveToChannel(ship, quiet) {
+    const item = { folder: ship.folder, global: ship.where === 'global' };
+    let target = channel();
+    let outcome;
+    try {
+        outcome = await switchOne(item, target);
+        if (outcome === 'missing' && target !== CHANNELS.main) outcome = await switchOne(item, target = CHANNELS.main);
+    } catch (error) {
+        if (error.status === 403) throw error;
+        // A copy cloned from a branch that was later deleted cannot fetch at all, so git cannot
+        // switch it. Reinstall it from the branch instead: settings live outside its folder.
+        console.warn(`[${MODULE}] could not switch ${ship.folder}, reinstalling it`, error);
+        target = await reinstallShip(ship, target);
+        outcome = 'switched';
+    }
+    if (outcome === 'missing') {
+        const error = new Error(`Its repository has no ${target} branch to move it to.`);
+        error.moved = true;
+        throw error;
+    }
+    ship.branch = target;
+    ship.gitTrouble = false;
+    ship.upToDate = true;
+    needsReload = true;
+    await readLocalManifest(ship);
+    if (!quiet) toast('success', `${ship.name} moved to the ${target} branch${ship.localVersion ? ` (v${ship.localVersion})` : ''}. Reload to apply it.`, 'Updated');
+}
+
+/** Deletes a fleet extension's folder and installs it again from the given branch (or main). */
+async function reinstallShip(ship, target) {
+    const global = ship.where === 'global';
+    await api('delete', { extensionName: ship.folder, global });
+    let result = await api('install', { url: ship.url, global, branch: target }).catch(() => null);
+    if (!result && target !== CHANNELS.main) result = await api('install', { url: ship.url, global, branch: target = CHANNELS.main }).catch(() => null);
+    if (!result) {
+        result = await api('install', { url: ship.url, global });
+        target = CHANNELS.main;
+    }
+    if (result?.folderName) ship.folder = result.folderName;
+    return target;
 }
 
 async function updateAll() {
@@ -612,6 +751,109 @@ function shipActions(ship, index) {
     return out.join('');
 }
 
+/* ------------------------------------------------------------------------------------------
+ * Branch switching: tap the alien seven times
+ * ---------------------------------------------------------------------------------------- */
+let alienTaps = 0;
+let alienLastTap = 0;
+let switching = false;
+let alienToast = null;
+/** Which Look dropdown is open, if any. */
+let lookOpen = null;
+
+function onAlienTap() {
+    if (switching) return;
+    const now = Date.now();
+    alienTaps = now - alienLastTap > ALIEN_TAP_GAP_MS ? 1 : alienTaps + 1;
+    alienLastTap = now;
+    const target = channel() === CHANNELS.testing ? CHANNELS.main : CHANNELS.testing;
+    const left = ALIEN_TAPS - alienTaps;
+    root?.querySelector('.stk-alien')?.classList.remove('is-poked');
+    void root?.querySelector('.stk-alien')?.offsetWidth;
+    root?.querySelector('.stk-alien')?.classList.add('is-poked');
+    if (left <= 0) {
+        alienTaps = 0;
+        switchChannel(target);
+    } else if (left <= 3) {
+        // Replace the last count rather than stacking them.
+        if (alienToast) window.toastr?.clear?.(alienToast);
+        alienToast = window.toastr?.info?.(`${left} more tap${left === 1 ? '' : 's'} to switch to the ${target} branch.`, 'Blip', { timeOut: 1800 }) ?? null;
+    }
+}
+
+/** Every installed Starkit extension, plus the hangar itself, with where each is installed. */
+async function channelTargets() {
+    const found = await api('discover');
+    const byFolder = new Map();
+    for (const entry of Array.isArray(found) ? found : []) {
+        if (entry?.type !== 'local' && entry?.type !== 'global') continue;
+        const folder = String(entry.name || '').replace(/^third-party\//, '');
+        byFolder.set(folder.toLowerCase(), { folder, global: entry.type === 'global' });
+    }
+    const list = [];
+    const hangar = byFolder.get(HANGAR_FOLDER.toLowerCase());
+    if (hangar) list.push({ name: 'Starkit Hangar', ...hangar });
+    for (const ship of ships.filter(s => !s.custom)) {
+        const hit = byFolder.get(ship.folder.toLowerCase());
+        if (hit) list.push({ name: ship.name, ...hit });
+    }
+    return list;
+}
+
+/** Checks out the target branch in one extension's folder and pulls its latest commits. */
+async function switchOne(item, target) {
+    const body = { extensionName: item.folder, global: item.global };
+    const branches = await api('branches', body);
+    const names = (Array.isArray(branches) ? branches : []).map(b => String(b?.name ?? ''));
+    const current = (Array.isArray(branches) ? branches : []).find(b => b?.current)?.name;
+    if (!names.includes(`origin/${target}`) && !names.includes(target)) return 'missing';
+    if (current === target) {
+        await api('update', body);
+        return 'already';
+    }
+    await api('switch', { ...body, branch: names.includes(`origin/${target}`) ? `origin/${target}` : target });
+    // A local branch left from an earlier switch can be behind: bring it up to date.
+    await api('update', body);
+    return 'switched';
+}
+
+async function switchChannel(target) {
+    if (switching) return;
+    switching = true;
+    render();
+    const done = [];
+    const missing = [];
+    const failed = [];
+    try {
+        const list = await channelTargets();
+        for (const item of list) {
+            try {
+                const outcome = await switchOne(item, target);
+                if (outcome === 'missing') missing.push(item.name);
+                else done.push(item.name);
+            } catch (error) {
+                console.error(`[${MODULE}] could not switch ${item.folder} to ${target}`, error);
+                failed.push(`${item.name} (${error.status === 403 ? 'installed for all users, so only an admin can switch it' : error.status === 404 ? 'this SillyTavern cannot switch branches; update SillyTavern' : error.message})`);
+            }
+        }
+        settings().channel = target;
+        save();
+        needsReload = true;
+        const parts = [`${done.length} on the ${target} branch.`];
+        if (missing.length) parts.push(`No ${target} branch, left as they were: ${missing.join(', ')}.`);
+        if (failed.length) parts.push(`Could not switch: ${failed.join('; ')}.`);
+        parts.push('Reload to launch them.');
+        toast(failed.length ? 'warning' : 'success', parts.join(' '), target === CHANNELS.testing ? 'Switched to testing' : 'Back on main');
+    } catch (error) {
+        console.error(`[${MODULE}] branch switch failed`, error);
+        toast('error', String(error.message || error), 'Could not switch branches');
+    } finally {
+        switching = false;
+        render();
+        checkAll({ quiet: true });
+    }
+}
+
 function render() {
     if (!root) return;
     const installed = ships.filter(s => s.where !== 'none').length;
@@ -619,7 +861,8 @@ function render() {
     const missing = ships.filter(s => s.where === 'none').length;
 
     let status;
-    if (checking) status = 'Scanning the skies';
+    if (switching) status = `Switching to the ${channel() === CHANNELS.testing ? CHANNELS.main : CHANNELS.testing} branch`;
+    else if (checking) status = 'Scanning the skies';
     else if (waiting) status = `${waiting} update${waiting === 1 ? '' : 's'} waiting on the pad`;
     else if (installed === 0) status = 'Hangar empty · ready for launch';
     else status = `${installed} docked · all systems go`;
@@ -643,11 +886,12 @@ function render() {
     root.innerHTML = `
       <div class="stk-panel">
         <div class="stk-head">
-          ${MASCOT}
+          <button type="button" class="stk-alien" data-act="alien" aria-label="Blip the alien">${MASCOT}</button>
           <div class="stk-head-text">
             <div class="stk-title">Starkit Hangar</div>
             <div class="stk-sub">${escapeHtml(status)}</div>
           </div>
+          ${channel() === CHANNELS.testing ? '<span class="stk-tag stk-tag-testing" title="The Starkit extensions are on their testing branch. Tap the alien seven times to go back to main.">Testing</span>' : ''}
           <span class="stk-tag">v${HANGAR_VERSION}</span>
         </div>
 
@@ -679,10 +923,21 @@ function render() {
         <div class="stk-looks">
           ${LOOKS.map(look => {
               const current = getLook(look.key);
-              const btn = (value, ico, text) => `<button type="button" data-act="look" data-key="${look.key}" data-look="${value}" class="${current === value ? 'is-on' : ''}" aria-pressed="${current === value}">${icon(ico)}${text}</button>`;
+              const theme = THEMES.find(t => t.value === current);
+              const open = lookOpen === look.key;
+              const swatch = value => `<span class="stk-sw stk-sw-${value}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+              const options = THEMES.map(t => `
+                <button type="button" role="option" class="stk-dd-opt${t.value === current ? ' is-on' : ''}" data-act="look" data-key="${look.key}" data-look="${t.value}" aria-selected="${t.value === current}">
+                  ${swatch(t.value)}<span class="stk-dd-text"><b>${t.name}</b><small>${t.note}</small></span><span class="stk-dd-check">${icon('check')}</span>
+                </button>`).join('');
               return `<div class="stk-look">
                 <div class="stk-look-text"><b>${look.label}</b><small>${look.hint}${lookDiffers(look.key) ? '. Some extensions are set differently; choosing here resets them' : ''}</small></div>
-                <div class="stk-seg" role="group" aria-label="${look.label}">${btn('space-age', 'rocket', 'Space Age')}${btn('classic', 'palette', 'Classic')}</div>
+                <div class="stk-dd${open ? ' is-open' : ''}">
+                  <button type="button" class="stk-dd-btn" data-act="look-open" data-key="${look.key}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${look.label}: ${theme.name}">
+                    ${swatch(current)}<span class="stk-dd-name">${theme.name}</span><span class="stk-dd-chev">${icon('chevron')}</span>
+                  </button>
+                  <div class="stk-dd-menu" role="listbox" aria-label="${look.label}"${open ? '' : ' hidden'}>${options}</div>
+                </div>
               </div>`;
           }).join('')}
         </div>
@@ -710,7 +965,17 @@ function onClick(event) {
         case 'uninstall': return ship && uninstallShip(ship);
         case 'unlist': return ship && removeLink(ship);
         case 'reload': return location.reload();
-        case 'look': return setLook(target.dataset.key, target.dataset.look);
+        case 'alien': return onAlienTap();
+        case 'look-open':
+            lookOpen = lookOpen === target.dataset.key ? null : target.dataset.key;
+            render();
+            root.querySelector('.stk-dd.is-open .stk-dd-opt.is-on')?.focus();
+            return;
+        case 'look':
+            lookOpen = null;
+            setLook(target.dataset.key, target.dataset.look);
+            root.querySelector(`.stk-dd-btn[data-key="${target.dataset.key}"]`)?.focus();
+            return;
     }
 }
 
@@ -764,6 +1029,19 @@ function mount() {
     root.addEventListener('click', onClick);
     root.addEventListener('change', onChange);
     root.addEventListener('submit', onSubmit);
+    // A tap outside an open Look dropdown, or Escape, closes it.
+    document.addEventListener('click', event => {
+        if (lookOpen && !event.target.closest?.('.stk-dd')) { lookOpen = null; render(); }
+    });
+    root.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && lookOpen) {
+            const key = lookOpen;
+            lookOpen = null;
+            render();
+            root.querySelector(`.stk-dd-btn[data-key="${key}"]`)?.focus();
+            event.stopPropagation();
+        }
+    });
     // A Look switch changed somewhere (here or in another Starkit extension's settings).
     document.addEventListener('starkit:look', () => render());
     return true;
