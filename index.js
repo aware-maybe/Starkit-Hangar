@@ -58,7 +58,7 @@ const CATALOG = [
     {
         url: 'https://github.com/aware-maybe/Sillytavern-Ui-tweaks',
         name: 'Mobile UI Tweaks',
-        blurb: 'Phone-friendly lorebook and chat box',
+        blurb: 'Phone-friendly lorebook, chat box and thoughts',
         icon: 'book',
         tone: 3,
     },
